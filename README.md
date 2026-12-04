@@ -19,6 +19,8 @@ brings in independent *graders* (Codex, Gemini, a free open-source model, and op
 Everything is recorded in `.crossgrade/` in your project, and a final `REPORT.md` shows the whole
 history, including anything that looks like cheating.
 
+**New here? Read [HOW-TO-USE.md](HOW-TO-USE.md)**: a step-by-step guide.
+
 **See a real run:** [`examples/demo-slugify/WHAT-HAPPENED.md`](examples/demo-slugify/WHAT-HAPPENED.md):
 a deliberately sloppy first version scored 54% / 58% with Codex and Gemini, got 14 objections, and
 reached 100% / 100% after three rounds of honest fixes.
