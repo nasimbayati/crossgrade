@@ -32,6 +32,12 @@ process.stdin.on('end', () => {
     return;
   }
 
+  if (process.env.FAKE_CALLS) writeFileSync(process.env.FAKE_CALLS, 'call\n', { flag: 'a' });
+  if (process.env.FAKE_QUOTA) {
+    // What opencode prints when the provider says the daily quota is gone.
+    console.log(JSON.stringify({ type: 'error', error: { message: 'You have exhausted your daily quota on this model.' } }));
+    process.exit(1);
+  }
   if (mode === 'garbage') { console.log('I think the work is pretty good overall!'); return; }
   if (mode === 'fail') { process.exit(5); }
 

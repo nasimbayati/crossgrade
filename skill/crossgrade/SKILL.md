@@ -82,6 +82,7 @@ the score stops improving for two rounds.
 - `crossgrade status` — scores per round and open objections.
 - `crossgrade report` — the whole story (`.crossgrade/REPORT.md`): show this to the human at the end.
 - `crossgrade doctor --ping` — which graders work right now (logins, quotas).
+- `crossgrade quota` — graders skipped until their daily quota resets. Clearing it (`--clear`) is the human's call.
 - `crossgrade loop --author <you> --target <n>` — autopilot: the tool itself runs you headless
   between rounds. Use only if the human asks for unattended/autopilot mode.
 - `--graders codex,opensource` to choose graders for one run; `--author codex` if you are Codex

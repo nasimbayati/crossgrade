@@ -1,0 +1,28 @@
+# Loaded as an admin policy for every Gemini grader call, so user settings cannot loosen it.
+# Plan mode alone is not read-only in headless runs: Gemini can call exit_plan_mode, which is
+# auto-approved, and then write files (seen with Gemini CLI 0.72.0). These rules remove that path.
+
+[[rule]]
+toolName = "exit_plan_mode"
+decision = "deny"
+priority = 999
+
+[[rule]]
+toolName = "write_file"
+decision = "deny"
+priority = 999
+
+[[rule]]
+toolName = "replace"
+decision = "deny"
+priority = 999
+
+[[rule]]
+toolName = "run_shell_command"
+decision = "deny"
+priority = 999
+
+[[rule]]
+toolName = "save_memory"
+decision = "deny"
+priority = 999

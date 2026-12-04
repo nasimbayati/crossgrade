@@ -28,11 +28,28 @@ is). In round 2 I applied the real fixes. DeepSeek did not take "fixed" on trust
 tried 20,000 random inputs against the truncation logic, and checked every README example before
 giving 100%.
 
+**Added after you asked (Dec 3, later): skip Gemini for the day once its quota is gone.**
+- When all of Gemini's models fail and one says the *daily* quota is used up, crossgrade skips
+  Gemini until the quota resets at midnight Pacific (2 AM your time), in every project. Tested for
+  real: the first round spent about 8 minutes finding out, the next one skipped Gemini in under a
+  second. Busy-server errors and timeouts never trigger the skip.
+- `crossgrade quota` shows what is skipped; `crossgrade quota --clear` tries again.
+
+**A real safety problem I found and fixed while testing that.** During a simple check, Gemini
+*wrote code into the test project* (slugify.js, tests, README) although it runs in "plan"
+(read-only) mode. Its session log shows how: it called `exit_plan_mode`, which Gemini approves by
+itself in headless mode, and then had full write access. Now every Gemini call carries an admin
+policy that removes that tool, file writes and the shell. I tested it by telling Gemini to break
+out and create a file: it couldn't. The cost: Gemini now reads code but doesn't run it. Codex and
+the open-source grader still run the tests. Also, `crossgrade doctor --ping` now runs its checks in
+an empty folder, never in your project. And the new "files changed during grading" check would
+have caught this in a real round.
+
 **Other small things fixed while testing:**
 - In PowerShell, `--graders codex,gemini` arrived as `"codex gemini"`, so the comma was lost. Both forms work now.
 - New safety check: if any grader writes to your project while grading, the round cannot pass,
   and the report says so.
-- Tests: 16/16 (2 new ones).
+- Tests: 19/19.
 
 **Limits that remain:** the free opencode models are offered by opencode and can change or be
 rate-limited; `opencode models` shows the current list, and the fallbacks cover one going away.
@@ -90,7 +107,7 @@ The full manual is in `README.md`.
 
 | Check | Result |
 |---|---|
-| Automated tests (`npm test`) | **16/16 pass**: scoring, pass rule, objection tracking, integrity checks, full loop with fake graders, cheating attempts refused |
+| Automated tests (`npm test`) | **19/19 pass**: scoring, pass rule, objection tracking, integrity checks, full loop with fake graders, cheating attempts refused |
 | Real run, mode A (me as author, Codex + Gemini grading, target 98) | PASS in 3 rounds |
 | Real run, mode B (autopilot, headless Claude as author, target 95) | PASS in 3 rounds |
 | `crossgrade` command installed globally | yes, linked to this folder, so edits here apply immediately |
@@ -198,7 +215,7 @@ bin/crossgrade.mjs     the command
 src/                   engine, graders, prompts, scoring, reports
 skill/crossgrade/      the skill (copied into Claude Code, Codex, Gemini by install.ps1)
 rubrics/               6 starter templates
-test/                  16 tests (npm test)
+test/                  19 tests (npm test)
 examples/              two real runs with full .crossgrade records
 install.ps1 / .sh      install / uninstall
 rubric-grader-old/     your original, untouched

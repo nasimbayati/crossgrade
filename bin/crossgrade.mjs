@@ -8,6 +8,7 @@ import * as S from '../src/state.mjs';
 import * as E from '../src/engine.mjs';
 import { installed, ping } from '../src/graders.mjs';
 import { pad } from '../src/util.mjs';
+import { listExhausted, clearExhausted, exhausted, localTime } from '../src/quota.mjs';
 
 const HELP = `crossgrade — independent AI graders for your AI's work
 
@@ -26,6 +27,7 @@ const HELP = `crossgrade — independent AI graders for your AI's work
   crossgrade waive <id> --reason "..."            (human only) close an objection you overrule; recorded
   crossgrade reset --yes                          delete rounds, rubric lock and responses (keeps config/task)
   crossgrade templates                            list starter rubric templates
+  crossgrade quota [--clear [id]]                 graders skipped because their daily quota ran out
 
 Common options:
   --dir <path>        project folder (default: nearest folder with .crossgrade, else current folder)
@@ -61,7 +63,7 @@ async function main() {
   if (args.taskFile) args.task = await readFile(args.taskFile, 'utf8');
   if (args.claimFile) args.claim = await readFile(args.claimFile, 'utf8');
 
-  if (cmd !== 'init' && cmd !== 'doctor' && cmd !== 'templates' && !existsSync(p.root)) {
+  if (cmd !== 'init' && cmd !== 'doctor' && cmd !== 'templates' && cmd !== 'quota' && !existsSync(p.root)) {
     await S.init(p);
     log(`created ${p.root}`);
   }
@@ -89,8 +91,9 @@ async function main() {
         const same = author !== 'unknown' && (g.family || g.type) === author;
         if (g.enabled === false) line += '  (turn on with "enabled": true in .crossgrade/config.json)';
         else if (!inst.ok) line += `  ✗ ${inst.why}`;
+        else if (await exhausted(g.id)) line += `  ✗ out of daily quota until ${localTime((await exhausted(g.id)).until)} (crossgrade quota --clear to retry)`;
         else if (args.ping && g.enabled !== false) {
-          const r = await ping(g, project, scratch);
+          const r = await ping(g, scratch, scratch) /* an empty folder: a check must never touch the project */;
           line += r.ok ? `  ✓ ${r.why}` : `  ✗ ${r.why}`;
           if (r.ok && !same) usable++;
         } else {
@@ -102,6 +105,19 @@ async function main() {
       }
       console.log(`\n${usable} grader(s) usable for this author. ${usable >= cfg.minGraders ? 'OK.' : `A PASS needs ${cfg.minGraders}: enable or log in to more graders, or lower minGraders in config.`}`);
       if (!args.ping) console.log('Run `crossgrade doctor --ping` to make one real call to each grader (checks logins).');
+      return 0;
+    }
+
+    case 'quota': {
+      if (args.clear) {
+        const id = typeof args.clear === 'string' ? args.clear : args._[1];
+        await clearExhausted(id);
+        console.log(id ? `${id} will be tried again.` : 'All graders will be tried again.');
+        return 0;
+      }
+      const all = Object.entries(await listExhausted());
+      if (!all.length) console.log('No grader is being skipped for quota.');
+      for (const [id, v] of all) console.log(`${pad(id, 18)} skipped until ${localTime(v.until)}  (${v.reason})`);
       return 0;
     }
 

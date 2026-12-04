@@ -200,7 +200,7 @@ export async function gradeRound(p, cfg, opts, log) {
     const r = await callGrader(g, { prompt, schema: GRADE_SCHEMA, cwd: p.project, timeoutMs, scratch: dir });
     await writeText(path.join(dir, `raw-${g.id}.txt`), (r.text || '') + (r.error ? `\n\n[error] ${r.error}` : ''));
     const base = { id: g.id, type: g.type, model: g.model || '(default)', ms: r.ms };
-    if (!r.ok) { log(`  ${g.id}: FAILED — ${r.error}`); return { ...base, ok: false, error: r.error }; }
+    if (!r.ok) { log(`  ${g.id}: ${r.skipped ? "" : "FAILED — "}${r.error}`); return { ...base, ok: false, skipped: !!r.skipped, error: r.error }; }
     const parsed = extractJson(r.text);
     if (!parsed) { log(`  ${g.id}: answer was not JSON`); return { ...base, ok: false, error: 'answer was not parseable JSON (see raw file)' }; }
     const scored = scoreGrade(rubric, parsed, { graderId: g.id, round: roundNo });

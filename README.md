@@ -154,6 +154,11 @@ Graders:
   project, so they can open files and run tests. `model` empty = the CLI's default. Codex accepts
   `"reasoning": "high"`. If any grader writes to the project while grading anyway, the round is
   blocked from passing and says so.
+- **Gemini is strictly read-only.** Plan mode alone is not: in headless runs Gemini can call
+  `exit_plan_mode`, which is auto-approved, and then write files (it happened in testing). So every
+  Gemini call loads `src/gemini-readonly-policy.toml` as an admin policy, which removes
+  `exit_plan_mode`, file writes and the shell. Gemini therefore reads the code but does not run
+  it; Codex and the open-source grader run the tests.
 - **`opensource`** runs open-weight models through the [opencode](https://opencode.ai) CLI. The
   default is DeepSeek V4.1, with NVIDIA Nemotron, Tencent Hunyuan and Xiaomi MiMo as fallbacks.
   The `opencode/*-free` models need no account and no key. In a side-by-side test on the demo,
@@ -174,6 +179,12 @@ Graders:
   `fallbackModels` in order and the round report says which model actually graded. With a paid
   plan, set `"model": "gemini-3.1-pro-preview"`. If Gemini is out entirely, a round is
   INCONCLUSIVE rather than passing on one grader, unless the open-source grader still makes two.
+- **Daily quota skip:** when every model of a grader fails and at least one says its *daily* quota
+  is used up, crossgrade skips that grader until the quota resets (midnight Pacific time), for all
+  projects on this computer. Later rounds then don't spend minutes on calls that can't succeed.
+  Busy servers, per-minute limits and timeouts never cause a skip. `crossgrade quota` shows what is
+  skipped; `crossgrade quota --clear` tries again (e.g. after upgrading your plan). The record is
+  in `~/.crossgrade/quota.json`.
 
 Per run: `--graders codex,opensource`, `--author codex`, `--min-graders 1` (not recommended),
 `--base main` (grade everything since a branch point instead of just uncommitted changes).
@@ -234,10 +245,10 @@ open a terminal tab in the Pane and run `crossgrade loop --author claude --targe
 npm test
 ```
 
-16 tests, no model calls: scoring, objection tracking, the pass rule, integrity checks, and a full
+19 tests, no model calls: scoring, objection tracking, the pass rule, integrity checks, and a full
 loop through the real CLI with fake graders (including a fake "fixed" that must be caught, a
-refused target-lowering, a refused rubric edit, a grader that writes files, and the opencode
-output format).
+refused target-lowering, a refused rubric edit, a grader that writes files, the opencode
+output format, and the daily-quota skip).
 
 ## Commands
 
@@ -250,5 +261,6 @@ crossgrade status [--json] | report
 crossgrade loop --author claude|codex|gemini [--target n] [--max-rounds n]
 crossgrade unlock --reason "..." [--target n]      # human only, recorded
 crossgrade waive <id> --reason "..."               # human only, recorded
+crossgrade quota [--clear [id]]                    # graders skipped for the day (daily quota used up)
 crossgrade reset --yes
 ```

@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normaliseRubric, scoreGrade, objectionLedger, openObjections, decide, integrityChecks } from '../src/scoring.mjs';
 import { extractJson } from '../src/util.mjs';
+import { isDailyQuota, nextPacificMidnight } from '../src/quota.mjs';
 
 const rubric = normaliseRubric({
   title: 'T', scope: 's',
@@ -79,4 +80,19 @@ test('JSON is extracted from prose and code fences', () => {
   assert.deepEqual(extractJson('Sure!\n```json\n{"a":1}\n```\nbye'), { a: 1 });
   assert.deepEqual(extractJson('result: {"a":{"b":"}"}} trailing'), { a: { b: '}' } });
   assert.equal(extractJson('no json here'), null);
+});
+
+test('only a daily quota means "skip for the day"; busy servers and per-minute limits do not', () => {
+  assert.equal(isDailyQuota('You have exhausted your daily quota on this model.'), true);
+  assert.equal(isDailyQuota('You exceeded your current quota, please check your plan and billing details.'), true);
+  assert.equal(isDailyQuota('Quota exceeded for metric GenerateRequestsPerMinutePerProject'), false);
+  assert.equal(isDailyQuota('This model is currently experiencing high demand. UNAVAILABLE'), false);
+  assert.equal(isDailyQuota('gemini timed out after 181s'), false);
+});
+
+test('quota skip lasts until the next midnight Pacific time', () => {
+  // 15:00 UTC on 3 Dec 2026 = 07:00 PST, so the reset is 08:00 UTC on 4 Dec (+1 minute margin).
+  assert.equal(nextPacificMidnight(new Date('2026-12-03T15:00:00Z')).toISOString(), '2026-12-04T08:01:00.000Z');
+  // 07:30 UTC on 4 Dec = 23:30 PST on 3 Dec: reset in 30 minutes, not a day later.
+  assert.equal(nextPacificMidnight(new Date('2026-12-04T07:30:00Z')).toISOString(), '2026-12-04T08:01:00.000Z');
 });

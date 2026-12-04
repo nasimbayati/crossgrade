@@ -170,6 +170,33 @@ test('a grader that writes to the project while grading blocks the PASS', async 
   assert.match(r.out, /changed while the graders were working/);
 });
 
+test('a grader out of daily quota is skipped in later rounds without being called', async () => {
+  const dir = await project();
+  const home = path.join(dir, '.home');
+  const calls = path.join(dir, '.calls');
+  await setGraders(dir, (gs) => {
+    gs[0].type = 'opencode';
+    gs[0].fallbackModels = ['other-model'];
+  });
+  cli(dir, ['rubric', '--task', 't'], { CROSSGRADE_HOME: home, FAKE_ID: 'g1', FAKE_OPENCODE: '1' });
+  const env = { CROSSGRADE_HOME: home, FAKE_ID: 'g1', FAKE_QUOTA: '1', FAKE_CALLS: calls };
+  await setGraders(dir, (gs) => { gs[1].env.FAKE_QUOTA = ''; gs[1].env.FAKE_CALLS = ''; });
+
+  let r = cli(dir, ['grade', '--target', '95'], env);
+  assert.equal(r.code, 4, r.out + r.err); // only one valid grader → inconclusive
+  assert.match(r.err, /skipping g1 until/);
+  assert.equal((await readFile(calls, 'utf8')).trim().split('\n').length, 2); // main model + fallback
+
+  r = cli(dir, ['grade'], env);
+  assert.match(r.err, /g1: skipped: out of daily quota until/);
+  assert.equal((await readFile(calls, 'utf8')).trim().split('\n').length, 2); // not called again
+
+  r = cli(dir, ['quota'], env);
+  assert.match(r.out, /g1 +skipped until/);
+  cli(dir, ['quota', '--clear'], env);
+  assert.match(cli(dir, ['quota'], env).out, /No grader is being skipped/);
+});
+
 test('a grader that failed a round still sees the author answers given before it', async () => {
   const dir = await project();
   const modeFile = path.join(dir, '.crossgrade', 'g2-mode.txt');

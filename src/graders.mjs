@@ -1,7 +1,7 @@
 // Grader adapters. Each one takes a prompt and returns the model's final text.
 //
 //   codex   – OpenAI Codex CLI, read-only sandbox, can open files and run read-only commands
-//   gemini  – Google Gemini CLI, "plan" (read-only) approval mode, can open files
+//   gemini  – Google Gemini CLI, plan mode plus an admin policy that blocks every write tool; reads files
 //   claude  – Claude Code CLI in print mode, read-only tools only
 //   opencode – opencode CLI running open-weight models (free "opencode/*-free" models need no
 //             account), plan agent with file edits denied, can open files and run tests
@@ -9,9 +9,11 @@
 //             cannot open files, so it grades from the prompt only
 //   command – any program that reads the prompt on stdin and prints the answer (custom setups, tests)
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readFile, rm, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { run, writeJson, extractJson, which } from './util.mjs';
+import { exhausted, markExhausted, isDailyQuota, localTime } from './quota.mjs';
 
 export const HAS_REPO_ACCESS = { codex: true, gemini: true, claude: true, opencode: true, openai: false, command: false };
 
@@ -80,6 +82,9 @@ async function callCodex(g, { prompt, schema, cwd, timeoutMs, scratch }) {
   return { ok: false, error: failure(r, 'codex'), ms: r.ms, stderr: r.stderr, text: r.stdout };
 }
 
+// Plan mode alone is not read-only in headless runs; why is explained in the policy file.
+const GEMINI_POLICY = fileURLToPath(new URL('./gemini-readonly-policy.toml', import.meta.url));
+
 function callGemini(g, opts) {
   return withFallbacks(g, callGeminiOnce, opts);
 }
@@ -89,10 +94,17 @@ function callGemini(g, opts) {
  * order, and say in the report which model actually graded.
  */
 async function withFallbacks(g, once, opts) {
+  // Out of daily quota earlier today: skip at once instead of spending minutes failing again.
+  const skip = await exhausted(g.id);
+  if (skip) {
+    return { ok: false, skipped: true, ms: 0,
+      error: `skipped: out of daily quota until ${localTime(skip.until)} (${skip.reason}). To try anyway: crossgrade quota --clear` };
+  }
   const first = await once(g, g.model, opts);
   if (first.ok || /not logged in/.test(first.error || '')) return first;
   const fallbacks = [].concat(g.fallbackModels || g.fallbackModel || []);
   const errors = [`${g.model || 'default'}: ${shortErr(first.error)}`];
+  let daily = isDailyQuota(first.error);
   for (const m of fallbacks) {
     const r = await once(g, m, { ...opts, timeoutMs: Math.min(opts.timeoutMs, 8 * 60_000) });
     if (r.ok) {
@@ -100,6 +112,13 @@ async function withFallbacks(g, once, opts) {
       return r;
     }
     errors.push(`${m}: ${shortErr(r.error)}`);
+    daily ||= isDailyQuota(r.error);
+  }
+  // Every model failed and at least one said its daily quota is gone: the rest are usually also
+  // throttled (they time out while the CLI retries). Skip this grader until the quota resets.
+  if (daily) {
+    const mark = await markExhausted(g.id, errors[0]);
+    errors.push(`skipping ${g.id} until ${localTime(mark.until)} when the daily quota resets`);
   }
   return { ...first, error: errors.join(' | ') };
 }
@@ -111,7 +130,7 @@ function shortErr(e) {
 }
 async function callGeminiOnce(g, model, { prompt, cwd, timeoutMs }) {
   // Prompt goes on stdin; -p is appended to it and switches Gemini to headless mode.
-  const args = ['--approval-mode', 'plan', '--skip-trust', '-o', 'json'];
+  const args = ['--approval-mode', 'plan', '--skip-trust', '--admin-policy', GEMINI_POLICY, '-o', 'json'];
   if (model) args.push('-m', model);
   for (const a of g.extraArgs || []) args.push(a);
   args.push('-p', 'Follow the instructions above exactly and reply with the JSON object only.');
