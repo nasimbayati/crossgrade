@@ -8,7 +8,7 @@
 | 2. Caps on code only, not docs, for Codex | **Done** (`"capsScope": "code"` on the Codex grader). Tested on the exact case that gave 60% before: Codex now gives **98%**. The wrong README line is still a *medium* objection, so it must be fixed before a PASS. |
 | 3. Autopilot permissions are fine | Left as is. |
 | 4. Codex as the author | **Nothing to do.** Your Codex runs with full access, so it reaches the graders. Tested: Codex ran `crossgrade doctor --ping` and every grader answered. While testing I found and fixed a bug: crossgrade thought the author was Claude when Codex had been started from Claude Code. |
-| 5. Keep the name, push it | Pushed to a **private** GitHub repo (see the end of this section). |
+| 5. Keep the name, push it | Pushed to a **private** GitHub repo: https://github.com/nasimbayati/crossgrade. I chose private so nothing is public until you decide; making it public is one click in Settings. |
 | "The second AI issue" | Solved by item 1. Gemini was out of quota again today, and the round still had 2 working graders (Codex + open-source), so it can still PASS honestly. When Claude is the author there are now 3 graders. |
 
 **How I picked the open-source model (I chose this on your behalf).** I ran five free models on
