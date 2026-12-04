@@ -97,8 +97,7 @@ The full manual is in `README.md`.
 | Skill visible in Claude Code / Codex / Gemini | yes / yes (Codex confirmed it) / yes (`gemini skills list`) |
 | `crossgrade doctor --ping` | codex ✓, gemini ✓, claude ✓ |
 
-Nothing is committed to git. The repo had no commits, and I don't commit unless you ask. Your
-old folder `rubric-grader-old/` is untouched.
+Your old folder `rubric-grader-old/` is untouched (it is included in the GitHub repo).
 
 ---
 
