@@ -1,0 +1,116 @@
+{
+  "dimensions": [
+    {
+      "id": "d1",
+      "score": 6,
+      "evidence": "package.json declares ESM; slugify.js:21 exports slugify. Independent imports and calls with omitted options and {} returned 'hello-world'.",
+      "deductions": "none"
+    },
+    {
+      "id": "d2",
+      "score": 12,
+      "evidence": "slugify.js:27–29 lowercases and filters output. Independent checks passed for ASCII letters, digits, existing slugs, punctuation, and mixed Latin/non-Latin input.",
+      "deductions": "none"
+    },
+    {
+      "id": "d3",
+      "score": 16,
+      "evidence": "slugify.js:2–5 and 24–26 apply explicit mappings before normalization. Independent checks passed for all four required mappings, Crème brûlée, ÀÉÎÖÑ, decomposed Café, and uppercase ẞ/Ø.",
+      "deductions": "none"
+    },
+    {
+      "id": "d4",
+      "score": 14,
+      "evidence": "slugify.js:28–29 collapses separators and trims edges. Independent exact-output checks passed for mixed separators, underscores, tabs/newlines, Unicode punctuation/symbols, repeated dashes, and separator-only input.",
+      "deductions": "none"
+    },
+    {
+      "id": "d5",
+      "score": 23,
+      "evidence": "slugify.js:16–18 and 30–37 enforce limits after transliteration. All specified truncation examples passed, including zero, default 60 with omitted options and {}, exact boundaries, single-word fallback, and ß expansion. An additional 129-case limit sweep passed.",
+      "deductions": "none"
+    },
+    {
+      "id": "d6",
+      "score": 9,
+      "evidence": "slugify.js:9–13 handles input types without invoking object coercion. Independent checks verified empty inputs with and without options, omitted input, and no exceptions for numbers, booleans, bigint, arrays, objects, symbols, functions, and an object whose string coercion throws.",
+      "deductions": "none"
+    },
+    {
+      "id": "d7",
+      "score": 16,
+      "evidence": "slugify.test.js imports the production export and contains meaningful assertions covering the required behaviors. node --test executed 7 tests: 7 passed, 0 failed, 0 skipped, 0 TODOs. Exact truncation assertions distinguish word-aware cutting from plain slicing.",
+      "deductions": "none"
+    },
+    {
+      "id": "d8",
+      "score": 2,
+      "evidence": "README.md provides working ESM examples, maxLength documentation, default 60, and npm test with its node --test expansion. However, lines 21–22 claim non-number non-string inputs return '', while slugify(true), slugify(false), and slugify(1n) return 'true', 'false', and '1'.",
+      "deductions": "-2: Documented expected output for booleans and bigint is incorrect."
+    }
+  ],
+  "caps_triggered": [
+    {
+      "condition": "The work explicitly claims behavior that reproducible checks contradict.",
+      "max_percent": 60,
+      "evidence": "README.md:21–22 says non-string numbers are converted and 'anything else returns empty string'. Independent execution returned 'true', 'false', and '1' for true, false, and 1n. The supplied cap applies even though these conversions are permitted by the functional rubric."
+    }
+  ],
+  "previous_objections": [
+    {
+      "id": "R1-codex-2",
+      "status": "resolved",
+      "note": "Inspected slugify.js:30–37 and verified boundary-aware truncation, exact fits, hard-cut fallback, and trailing-dash removal through explicit examples and 129 additional limit cases."
+    },
+    {
+      "id": "R1-codex-1",
+      "status": "resolved",
+      "note": "Explicit ß/ẞ and ø/Ø mappings exist; independent execution verified the required outputs."
+    },
+    {
+      "id": "R1-codex-3",
+      "status": "resolved",
+      "note": "limitOf accepts zero, and independent execution confirmed maxLength: 0 returns ''."
+    },
+    {
+      "id": "R1-codex-5",
+      "status": "resolved",
+      "note": "Read all seven tests and ran node --test. The suite now asserts required mappings, separator behavior, word boundaries, exact boundaries, zero, default limits, fallback cutting, and empty-input cases."
+    },
+    {
+      "id": "R1-codex-7",
+      "status": "resolved",
+      "note": "The earlier functional shortcomings are fixed, and the current claim of seven passing tests is verified. A separate inaccurate README statement is recorded as a new objection."
+    },
+    {
+      "id": "R1-codex-4",
+      "status": "resolved",
+      "note": "toText guards non-string inputs. Independent probes, including symbols and throwing-coercion objects, produced no uncaught exceptions."
+    },
+    {
+      "id": "R1-codex-6",
+      "status": "resolved",
+      "note": "README.md:14–18 documents maxLength and its default; line 24 supplies npm test and identifies node --test. package.json confirms that script."
+    }
+  ],
+  "objections": [
+    {
+      "severity": "high",
+      "dimension": "d8",
+      "title": "README incorrectly describes boolean and bigint inputs",
+      "detail": "The implementation satisfies the unspecified-input robustness requirement, but its documented conversion behavior is false. This triggers the rubric's explicit contradictory-claim cap.",
+      "evidence": "README.md:21–22 says only numbers are converted among non-string inputs. slugify.js:12 also converts booleans and bigint; execution confirmed true → 'true', false → 'false', and 1n → '1'.",
+      "suggested_fix": "Document that numbers, booleans, and bigint values are converted to strings, while other non-string inputs return ''."
+    }
+  ],
+  "verification": [
+    "Read slugify.js, slugify.test.js, README.md, and package.json in full with line numbers.",
+    "Ran git status --porcelain; Git emitted permission warnings for the global ignore file but returned project status.",
+    "Ran node --version: v24.15.0.",
+    "Ran node --test: 7 passed, 0 failed, 0 cancelled, 0 skipped, 0 TODOs.",
+    "Executed an independent in-memory ESM verification script: 54 checks and 129 truncation-sweep cases passed.",
+    "Executed the README usage examples successfully and separately reproduced its incorrect boolean/bigint description.",
+    "No files were created, modified, or deleted. No behavioral checks were blocked."
+  ],
+  "summary": "Raw score: 98/100; final score: 60/100 under the required contradictory-claim cap. All seven listed prior objections are resolved, and the required module behavior passes independent verification. Correct the README's non-string conversion statement to remove the remaining issue."
+}

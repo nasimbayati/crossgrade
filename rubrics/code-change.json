@@ -1,0 +1,64 @@
+{
+  "title": "Code change / pull request",
+  "scope": "For a diff or PR. Weighted toward correctness and blast radius over style.",
+  "dimensions": [
+    {
+      "id": "d1",
+      "name": "Correctness",
+      "points": 25,
+      "full_marks": "Does it do what it claims? Edge cases, error paths, empty/null/boundary inputs, concurrency.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d2",
+      "name": "Blast radius & compatibility",
+      "points": 20,
+      "full_marks": "What else can this break? Data migration, persisted-state shape changes, API compatibility, rollback path.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d3",
+      "name": "Test adequacy",
+      "points": 20,
+      "full_marks": "Do the tests actually fail if the change is wrong? Can they even execute? Are the risky paths covered, not just the easy ones?",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d4",
+      "name": "Data & security posture",
+      "points": 15,
+      "full_marks": "Secrets, authorization, tenancy isolation, injection, retention, and what crosses a trust boundary. On a trust boundary, is the default 'excluded' rather than 'included'?",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d5",
+      "name": "Clarity & maintainability",
+      "points": 10,
+      "full_marks": "Will the next person understand this? Naming, structure, dead code, comments that explain why rather than what.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d6",
+      "name": "Scope discipline",
+      "points": 10,
+      "full_marks": "Does the change match its stated purpose, with no unrelated drive-by edits?",
+      "deductions": [],
+      "how_to_verify": ""
+    }
+  ],
+  "caps": [
+    {
+      "condition": "a requirement stated in the task is missing or only stubbed",
+      "max_percent": 70
+    },
+    {
+      "condition": "the work claims something works that does not, or tests are faked, skipped or cannot run",
+      "max_percent": 60
+    }
+  ]
+}

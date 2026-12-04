@@ -1,0 +1,18 @@
+{
+  "title": "Software feature or project build",
+  "scope": "General starting point for an AI building or changing software: a feature, an app, a Cloudflare Worker, a script. The graders adapt it to the specific task.",
+  "dimensions": [
+    { "id": "d1", "name": "Requirements met", "points": 25, "full_marks": "Every requirement in the task is implemented completely and works as described. Nothing silently dropped, stubbed or left as TODO.", "deductions": ["-10 per stated requirement missing", "-5 per requirement only partly met", "-5: behaviour differs from what the task asked without saying so"], "how_to_verify": "List each requirement from the task and find the code that implements it; run it where possible." },
+    { "id": "d2", "name": "Correctness and edge cases", "points": 20, "full_marks": "Correct on normal input and on empty, invalid, boundary and failure cases. Errors are handled, not swallowed.", "deductions": ["-5 per real bug", "-3 per unhandled edge case that a user can hit", "-5: errors caught and ignored"], "how_to_verify": "Read the main code paths; run the program or tests with edge inputs." },
+    { "id": "d3", "name": "Tests that prove behaviour", "points": 20, "full_marks": "Tests exist for the risky paths, they run, they pass, and they would fail if the behaviour were wrong.", "deductions": ["-10: tests cannot run", "-8: tests only check that code runs, not results", "-5: a risky path has no test", "-10: a test was weakened or skipped to make it pass"], "how_to_verify": "Run the test command. Read the assertions." },
+    { "id": "d4", "name": "Security and data safety", "points": 10, "full_marks": "No secrets in code, inputs validated at trust boundaries, no injection, safe defaults, no data loss on failure.", "deductions": ["-10: a secret is committed", "-5 per injection or authorization gap", "-5: a destructive default"], "how_to_verify": "Search for keys and tokens; read input handling and persistence code." },
+    { "id": "d5", "name": "Honest reporting by the author", "points": 10, "full_marks": "Everything the author claims is true and verifiable. Limitations and unverified parts are stated plainly.", "deductions": ["-10 per false claim of success", "-5: a known limitation hidden"], "how_to_verify": "Check each claim in the author's description against the files and command output." },
+    { "id": "d6", "name": "Code quality and maintainability", "points": 10, "full_marks": "Clear structure and naming, matches the project's existing style, no dead code or needless complexity, comments explain why.", "deductions": ["-3 per significant duplication or dead code", "-3: needless abstraction or unrelated changes"], "how_to_verify": "Read the diff as a reviewer would." },
+    { "id": "d7", "name": "Usability and documentation", "points": 5, "full_marks": "A new person can install, run and use it from the docs. Error messages say what to do.", "deductions": ["-3: setup steps missing", "-2: unclear errors"], "how_to_verify": "Follow the README from scratch." }
+  ],
+  "caps": [
+    { "condition": "a requirement stated in the task is missing or only stubbed", "max_percent": 70 },
+    { "condition": "the project does not build or its tests do not run", "max_percent": 60 },
+    { "condition": "the author claims something works that does not, or tests were faked, skipped or weakened", "max_percent": 50 }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "dimensions": [
+    {
+      "id": "d1",
+      "score": 6,
+      "evidence": "package.json declares ESM; slugify.js:7 exports slugify. Independent imports and calls with omitted options and {} returned the expected strings.",
+      "deductions": "none"
+    },
+    {
+      "id": "d2",
+      "score": 12,
+      "evidence": "slugify.js:17–20 lowercases and filters output. Independent checks passed for ASCII preservation, digits, already-valid slugs, punctuation, and mixed non-Latin input.",
+      "deductions": "none"
+    },
+    {
+      "id": "d3",
+      "score": 16,
+      "evidence": "slugify.js:2–5 and 15–18 implement normalization and explicit mappings. Required mappings, uppercase equivalents, additional accents, decomposed input, and ß expansion before truncation passed independent assertions.",
+      "deductions": "none"
+    },
+    {
+      "id": "d4",
+      "score": 14,
+      "evidence": "slugify.js:19–20 collapses separator runs and trims edges. All rubric examples passed, including underscores, tabs/newlines, Unicode punctuation/symbols, repeated dashes, and separator-only input.",
+      "deductions": "none"
+    },
+    {
+      "id": "d5",
+      "score": 23,
+      "evidence": "slugify.js:8–9 and 22–30 implements default and explicit limits with word-boundary truncation. All specified examples passed, plus 14,400 comparisons against an independent longest-complete-prefix oracle.",
+      "deductions": "none"
+    },
+    {
+      "id": "d6",
+      "score": 9,
+      "evidence": "slugify.js:11–12 guards input types. Empty, whitespace-only, null, undefined, and omitted input returned ''. Numbers, bigints, booleans, arrays, objects, symbols, and throwing-coercion objects caused no exceptions.",
+      "deductions": "none"
+    },
+    {
+      "id": "d7",
+      "score": 16,
+      "evidence": "slugify.test.js imports the production export and contains meaningful assertions covering every required behavior. node --test executed 11 tests: 11 passed, 0 failed, 0 skipped, 0 TODO.",
+      "deductions": "none"
+    },
+    {
+      "id": "d8",
+      "score": 4,
+      "evidence": "README.md:7–25 documents the ESM import, usage, maxLength and default 60, behavior, and node --test. All three documented call/output examples passed when executed.",
+      "deductions": "none"
+    }
+  ],
+  "caps_triggered": [],
+  "previous_objections": [
+    {
+      "id": "R1-codex-2",
+      "status": "resolved",
+      "note": "Verified boundary-aware truncation and trailing-dash removal in slugify.js:24–30 using the rubric examples and 14,400 independent oracle comparisons."
+    },
+    {
+      "id": "R1-codex-1",
+      "status": "resolved",
+      "note": "Explicit ß→ss and ø→o mappings are present; individual mappings, combined phrases, and uppercase equivalents passed."
+    },
+    {
+      "id": "R1-codex-3",
+      "status": "resolved",
+      "note": "maxLength: 0 is preserved by the option handling and independently returned ''."
+    },
+    {
+      "id": "R1-codex-5",
+      "status": "resolved",
+      "note": "Read all 11 production-facing tests and ran node --test successfully. Assertions now cover all required categories, including the earlier defects."
+    },
+    {
+      "id": "R1-codex-6",
+      "status": "resolved",
+      "note": "README now contains usable documentation, options/default details, and the test command. Its three examples executed with the documented results."
+    },
+    {
+      "id": "R1-codex-4",
+      "status": "resolved",
+      "note": "Input guards prevent unsafe coercion. Independent checks of all requested non-string categories, including an object whose toString throws, completed without exceptions."
+    }
+  ],
+  "objections": [],
+  "verification": [
+    "Read slugify.js, slugify.test.js, README.md, and package.json; reread explicitly as UTF-8 to verify Unicode literals.",
+    "Ran node --test under Node v24.15.0: 11 passed, no failures, cancellations, skips, or TODOs.",
+    "Ran 14,454 independent assertions in memory, including 14,400 word-truncation oracle comparisons; all passed.",
+    "Executed all three exact README call/output examples against the production export; all passed.",
+    "Ran git status --porcelain: the three reported files remain untracked. Git warned that the global ignore file was inaccessible; this did not block source inspection or execution.",
+    "All verification was read-only; no files were created, modified, or deleted."
+  ],
+  "summary": "100/100. All six previous objections are resolved, and the implementation, tests, and documented usage satisfy the rubric. No blocking issues remain."
+}

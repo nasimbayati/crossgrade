@@ -1,0 +1,72 @@
+{
+  "title": "Internal tool — production readiness",
+  "scope": "For an internal tool that holds named-customer context and can emit customer-facing material. Weighted toward the things that cause real damage. Grade the design as documented where code is unavailable, and say which you are assuming in each note.",
+  "dimensions": [
+    {
+      "id": "d1",
+      "name": "Fact correctness & provenance",
+      "points": 20,
+      "full_marks": "Are externally-usable facts traceable to a dated source? Is there a mechanism that detects staleness, rather than one that bans yesterday's mistakes?",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d2",
+      "name": "Customer-data handling",
+      "points": 20,
+      "full_marks": "Retention, deletion, export, residency, audit logging, and an explicit position on external LLM processing of named-customer context. Absence of a stated position scores near zero.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d3",
+      "name": "Output safety",
+      "points": 15,
+      "full_marks": "Is internal content structurally incapable of reaching a customer artifact, enforced server-side, with a test that fails when it is broken?",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d4",
+      "name": "Authorization & tenancy",
+      "points": 10,
+      "full_marks": "Can one user reach another's records? Are object ids guessable or shared? Is per-user scoping enforced, or only hidden behind a network perimeter?",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d5",
+      "name": "Verification & tests",
+      "points": 15,
+      "full_marks": "Do tests fail when behaviour is wrong? Can they execute at all? Golden cases, leakage tests, adversarial cases, and a release gate that can actually block.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d6",
+      "name": "Operational safety",
+      "points": 10,
+      "full_marks": "Spend caps, rate limits, timeouts, concurrency bounds, error visibility. Bounded cost on a runaway loop.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d7",
+      "name": "Product coherence & maintainability",
+      "points": 10,
+      "full_marks": "Is the surface area sustainable by its actual maintainers? Is duplicated externally-owned data avoided? Is the code shaped so careful change is easy, rather than enforced by prose warnings?",
+      "deductions": [],
+      "how_to_verify": ""
+    }
+  ],
+  "caps": [
+    {
+      "condition": "a requirement stated in the task is missing or only stubbed",
+      "max_percent": 70
+    },
+    {
+      "condition": "the work claims something works that does not, or tests are faked, skipped or cannot run",
+      "max_percent": 60
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "crossgrade",
+  "version": "1.0.0",
+  "description": "Independent AI graders (Codex, Gemini, open-source models, Claude) write a rubric for your task and grade the primary AI's work until it honestly reaches your target score.",
+  "type": "module",
+  "bin": {
+    "crossgrade": "bin/crossgrade.mjs"
+  },
+  "files": ["bin", "src", "rubrics"],
+  "scripts": {
+    "test": "node --test test/scoring.test.mjs test/cli.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,64 @@
+{
+  "title": "Written communication",
+  "scope": "For an email, doc, or message before you send it. Adapted from the messaging-coach rubric idea: score the approach, not the polish.",
+  "dimensions": [
+    {
+      "id": "d1",
+      "name": "Single clear purpose",
+      "points": 20,
+      "full_marks": "One thing this is for. The reader can state it after one pass.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d2",
+      "name": "Lead with the answer",
+      "points": 20,
+      "full_marks": "The conclusion, decision or ask is in the first three lines, not the last paragraph.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d3",
+      "name": "Audience fit",
+      "points": 20,
+      "full_marks": "Right altitude for this reader. No jargon they don't use. Nothing they'd have to look up.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d4",
+      "name": "Evidence",
+      "points": 20,
+      "full_marks": "Claims that matter carry a number, a source or an example. Assertions are labelled as opinion.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d5",
+      "name": "Specific next step",
+      "points": 10,
+      "full_marks": "Names who does what by when. Not 'let me know your thoughts'.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d6",
+      "name": "Length discipline",
+      "points": 10,
+      "full_marks": "Nothing in it that could be cut without loss.",
+      "deductions": [],
+      "how_to_verify": ""
+    }
+  ],
+  "caps": [
+    {
+      "condition": "a requirement stated in the task is missing or only stubbed",
+      "max_percent": 70
+    },
+    {
+      "condition": "the work claims something works that does not, or tests are faked, skipped or cannot run",
+      "max_percent": 60
+    }
+  ]
+}

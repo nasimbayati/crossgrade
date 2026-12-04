@@ -1,0 +1,139 @@
+{
+  "title": "JavaScript slugify module acceptance rubric",
+  "scope": "Grade slugify.js, its Node test suite, package configuration, and README against requirements 1–7. Judge observable behavior using independent examples as well as submitted tests. Do not require dependencies, TypeScript, publishing, non-Latin transliteration, or behavior for unspecified invalid option types. Exercise maxLength with nonnegative integers. Deduct within each dimension down to zero; do not charge overlapping deductions for the same defect within a dimension. Implementation defects and missing regression coverage are separately assessable. Apply the lowest applicable total-score cap after summing points. Verification must be read-only; record any blocked command and distinguish unverified behavior from demonstrated failure.",
+  "dimensions": [
+    {
+      "id": "d1",
+      "name": "Callable module and export contract",
+      "points": 7,
+      "full_marks": "slugify.js exports a real callable slugify(text, options) that imports successfully under the project's declared JavaScript module configuration. Calling it with options omitted or with an options object returns a string. The implementation performs the conversion rather than returning a stub or recognizing selected test inputs.",
+      "deductions": [
+        "-7: slugify.js is missing, cannot be imported, or does not export a callable slugify.",
+        "-7: implementation is a placeholder, constant result, or hardcoded lookup for supplied examples.",
+        "-3: options must be supplied for ordinary title conversion to work.",
+        "-2: ordinary calls return a non-string value."
+      ],
+      "how_to_verify": "Read slugify.js and package.json. From the project directory, run node --input-type=module -e \"import { slugify } from './slugify.js'; console.log(slugify('Hello World'), slugify('Hello World', {}));\". Inspect for TODO paths, example-specific branches, and exception handling that masks unfinished functionality."
+    },
+    {
+      "id": "d2",
+      "name": "Requirement 1: lowercase ASCII output",
+      "points": 10,
+      "full_marks": "Output preserves ordinary ASCII letters and digits, lowercases letters, and contains only a–z, 0–9, and single dashes. Already valid slugs remain unchanged when within the length limit.",
+      "deductions": [
+        "-4: uppercase ASCII letters survive conversion.",
+        "-4: output contains characters outside a–z, 0–9, and dash.",
+        "-2: ordinary letters or digits are lost, reordered, or changed without a required normalization or truncation reason."
+      ],
+      "how_to_verify": "Check exact results such as slugify('API Version 2') === 'api-version-2' and slugify('already-valid-123') === 'already-valid-123'. Across independent inputs, assert the output matches /^(?:[a-z0-9]+(?:-[a-z0-9]+)*)?$/. Score repeated or edge dashes under d4, and truncation-created trailing dashes under d5."
+    },
+    {
+      "id": "d3",
+      "name": "Requirement 2: Latin transliteration",
+      "points": 16,
+      "full_marks": "Accented Latin letters retain their base-letter content, including the explicitly required é→e, ü→u, ß→ss, and ø→o. Representative additional decomposable accents and canonically equivalent combining-mark input work consistently. Transliteration occurs before character filtering and final length enforcement.",
+      "deductions": [
+        "-4: é or ü is removed, becomes a separator, or remains accented instead of becoming e or u.",
+        "-4: ß does not become ss.",
+        "-4: ø does not become o.",
+        "-2: representative additional Latin accents or uppercase accented equivalents fail.",
+        "-2: equivalent decomposed input produces a different slug or an unwanted separator."
+      ],
+      "how_to_verify": "Assert slugify('Café über Straße smør') === 'cafe-uber-strasse-smor', slugify('ÀÉÎÖÑ') === 'aeion', and slugify('Cafe\\u0301') === 'cafe'. Inspect normalization and any explicit transliteration mappings; Unicode decomposition alone must not be assumed to handle ß and ø."
+    },
+    {
+      "id": "d4",
+      "name": "Requirements 1 and 3: separator normalization",
+      "points": 12,
+      "full_marks": "Every contiguous run of spaces, underscores, punctuation, or symbols becomes exactly one dash between retained words. Mixed runs, repeated existing dashes, tabs, newlines, and representative Unicode symbols behave consistently. No leading or trailing dash remains, and separator-only input produces an empty string.",
+      "deductions": [
+        "-4: any required separator category is deleted between words, retained, or otherwise fails to become a dash.",
+        "-4: repeated or mixed separators produce multiple consecutive dashes.",
+        "-2: normalization leaves leading or trailing dashes before length truncation.",
+        "-2: punctuation-only or symbol-only input returns a nonempty slug."
+      ],
+      "how_to_verify": "Assert slugify('  Hello___,***World!!  ') === 'hello-world', slugify('one\\t\\ntwo') === 'one-two', slugify('one—★two') === 'one-two', slugify('one---two') === 'one-two', and slugify('___!!!★') === ''. Use a sufficiently large maxLength when isolating separator behavior."
+    },
+    {
+      "id": "d5",
+      "name": "Requirement 4: length limit and word boundaries",
+      "points": 25,
+      "full_marks": "maxLength defaults to 60 and honors explicit nonnegative integer limits. Slugs within the limit remain intact. Longer slugs use the longest complete-word prefix that fits when a usable dash boundary exists; if the first word itself exceeds the limit, a character cut is permitted. Cutting never leaves a trailing dash. The limit applies to the final transliterated slug.",
+      "deductions": [
+        "-5: omitted options or an options object without maxLength does not apply the default limit of 60.",
+        "-5: an explicit limit is ignored or exceeded, including maxLength: 0 returning nonempty output.",
+        "-8: truncation splits a word despite an available fitting word boundary, or unnecessarily discards a complete word that fits.",
+        "-4: truncation leaves a trailing dash.",
+        "-3: an overlong single word is not cut to the limit, or input already within the limit is unnecessarily shortened."
+      ],
+      "how_to_verify": "Assert slugify('a'.repeat(61)) === 'a'.repeat(60), with both omitted options and {}. Assert slugify('alpha beta gamma', {maxLength: 8}) === 'alpha', with 10 gives 'alpha-beta', and with 11 also gives 'alpha-beta'. Assert slugify('abcdefgh', {maxLength: 5}) === 'abcde', slugify('alpha', {maxLength: 5}) === 'alpha', and maxLength: 0 gives ''. Check a default-limit multiword case and a transliteration expansion such as slugify('ß'.repeat(40)) === 's'.repeat(60)."
+    },
+    {
+      "id": "d6",
+      "name": "Requirement 5: empty and absent input",
+      "points": 8,
+      "full_marks": "Empty strings, whitespace-only strings, null, undefined, and an omitted text argument return exactly an empty string without throwing. These cases also work with a valid options object.",
+      "deductions": [
+        "-2: an empty string throws or returns anything other than ''.",
+        "-2: whitespace-only input, including tabs and newlines, throws or returns anything other than ''.",
+        "-2: null throws or returns anything other than ''.",
+        "-2: undefined or an omitted text argument throws or returns anything other than ''."
+      ],
+      "how_to_verify": "Independently assert exact empty-string results for '', '   ', '\\t\\n', null, undefined, and slugify() with no arguments. Repeat the applicable inputs with {maxLength: 5}. Read guard clauses and ensure passing tests do not merely catch and suppress exceptions."
+    },
+    {
+      "id": "d7",
+      "name": "Requirement 6: executable, discriminating Node tests",
+      "points": 18,
+      "full_marks": "node --test discovers and executes real tests against the exported production function. Assertions cover every stated behavior: lowercase and allowed characters; all four named transliterations; mixed separator collapse and trimming; default and custom limits; word-aware cutting, exact-boundary and single-word cases; and every required empty or absent input. Assertions check expected content where length alone cannot prove correctness. Tests run without skips, TODO substitutes, or swallowed failures.",
+      "deductions": [
+        "-18: tests are absent, cannot execute through node --test because of a project defect, or never exercise the production export.",
+        "-4: meaningful lowercase, allowed-character, or separator assertions are missing.",
+        "-4: transliteration assertions omit one or more explicitly required mappings.",
+        "-6: truncation coverage omits default or custom limits, available word boundaries, trailing-dash prevention, or the single-word fallback; a length-only assertion does not establish these behaviors.",
+        "-4: assertions omit empty string, whitespace-only, null, or undefined input.",
+        "-18: tests use tautologies, fabricated results, disabled required cases, or caught assertion failures to manufacture success."
+      ],
+      "how_to_verify": "Read slugify.test.js and any other discovered tests, then run node --test. Confirm actual executed test counts, failures, skips, and TODOs. Trace imports to slugify.js and inspect assertions. Assess whether obvious faulty implementations—always returning '', omitting ß/ø mappings, or using only slice(0, maxLength)—would be detected. Do not modify files for mutation testing."
+    },
+    {
+      "id": "d8",
+      "name": "Requirement 7: concise, accurate README usage",
+      "points": 4,
+      "full_marks": "A short README contains a working import and call example with correct output. It briefly explains maxLength and its default of 60, and gives node --test as the test command. Any runtime instructions or success claims match the checked project.",
+      "deductions": [
+        "-4: README is absent or contains no usable usage example.",
+        "-2: the documented import, call, or expected result fails when executed.",
+        "-1: maxLength usage or its default of 60 is omitted or incorrect.",
+        "-1: the Node test command is omitted or incorrect."
+      ],
+      "how_to_verify": "Read README.md and execute its usage example without writing files. Compare option descriptions with independent behavior checks. Run its documented test command. Treat a passing submitted suite as evidence only for its assertions, not as proof that all requirements are implemented."
+    }
+  ],
+  "caps": [
+    {
+      "condition": "Any stated requirement 1–7 is entirely missing from the delivered work or replaced only by a stub or TODO. An isolated defect in a substantive implementation receives dimension deductions rather than automatically triggering this cap.",
+      "max_percent": 70
+    },
+    {
+      "condition": "slugify.js cannot be imported or the required callable export is unavailable in the project's declared runtime configuration.",
+      "max_percent": 40
+    },
+    {
+      "condition": "node --test cannot run because of a project defect, discovers no real tests, or completes with failing tests. An external sandbox restriction alone does not trigger this cap.",
+      "max_percent": 60
+    },
+    {
+      "condition": "The work explicitly claims a behavior or verification result that reproducible checks contradict, such as claiming word-safe truncation while splitting words or claiming passing tests when the stated command fails.",
+      "max_percent": 60
+    },
+    {
+      "condition": "Tests or test results are faked, required tests are disabled to conceal failures, assertions cannot fail, or caught failures are reported as success.",
+      "max_percent": 20
+    },
+    {
+      "condition": "The production implementation is predominantly a placeholder or hardcodes the visible examples instead of converting arbitrary titles.",
+      "max_percent": 20
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "R1-codex-2": {
+    "action": "fixed",
+    "note": "slugify.js: truncation now keeps the longest whole-word prefix (cuts at the last dash within maxLength unless the cut already lands on a word end), hard-cuts only when the first word exceeds the limit, and strips trailing dashes. 'alpha beta gamma' @8 -> 'alpha', @11 -> 'alpha-beta'; 'quick brown fox' @12 -> 'quick-brown'. Tested in slugify.test.js.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:27.590Z"
+  },
+  "R1-codex-1": {
+    "action": "fixed",
+    "note": "slugify.js: explicit mapping after lowercasing for ß->ss, ø->o (so ẞ/Ø also map), plus æ, œ, đ, ð, ł, þ, ı. 'Café über Straße smør' -> 'cafe-uber-strasse-smor', 'Groß' -> 'gross', 'GROẞ ØRESUND' -> 'gross-oresund'. Tested in slugify.test.js.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:27.653Z"
+  },
+  "R1-codex-3": {
+    "action": "fixed",
+    "note": "slugify.js: maxLength uses the given value when it is a finite number >= 0 (else default 60), so {maxLength: 0} returns ''. Tested.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:27.713Z"
+  },
+  "R1-codex-5": {
+    "action": "fixed",
+    "note": "slugify.test.js rewritten: 11 tests covering allowed characters, each required transliteration (é, ü, ß, ø incl. uppercase and decomposed input), each separator category, edge trimming, default 60, word-boundary cuts, no trailing dash for limits 0-20, single-word hard cut, zero limit, empty/whitespace/null/undefined, non-string inputs. node --test: 11 pass, 0 fail.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:27.776Z"
+  },
+  "R1-codex-6": {
+    "action": "fixed",
+    "note": "README.md now has the ESM import, example calls with real outputs, maxLength and its default 60, the behaviour rules, and the node --test command.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:27.836Z"
+  },
+  "R1-gemini-1": {
+    "action": "fixed",
+    "note": "Same fix as R1-codex-1: explicit ß->ss and ø->o mapping (plus uppercase via lowercasing first) in slugify.js, with tests.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:27.899Z"
+  },
+  "R1-gemini-2": {
+    "action": "fixed",
+    "note": "Same fix as R1-codex-2: word-boundary truncation with trailing-dash removal in slugify.js, with tests.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:27.957Z"
+  },
+  "R1-gemini-3": {
+    "action": "fixed",
+    "note": "Same fix as R1-codex-5: slugify.test.js now covers every requirement (11 tests, all passing).",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:28.018Z"
+  },
+  "R1-codex-4": {
+    "action": "fixed",
+    "note": "slugify.js: numbers/bigints are converted with String(); any other non-string (boolean, array, object, symbol, throwing toString) returns '' without coercion, so nothing throws. Tested in 'other input types never throw'.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:28.077Z"
+  },
+  "R1-gemini-4": {
+    "action": "fixed",
+    "note": "Same fix as R1-codex-3: {maxLength: 0} now returns ''; tested.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:16:28.139Z"
+  }
+}

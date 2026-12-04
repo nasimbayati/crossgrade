@@ -1,0 +1,64 @@
+{
+  "dimensions": [
+    {
+      "id": "d1",
+      "score": 6,
+      "evidence": "package.json:1 declares ESM; slugify.js:7 exports slugify. Independent imports and calls with omitted options and {} returned the expected strings.",
+      "deductions": "none"
+    },
+    {
+      "id": "d2",
+      "score": 12,
+      "evidence": "slugify.js:17–20 lowercases and filters output. Independent checks passed for ASCII letters, digits, already-valid slugs, punctuation, and mixed Latin/non-Latin input.",
+      "deductions": "none"
+    },
+    {
+      "id": "d3",
+      "score": 16,
+      "evidence": "slugify.js:2–5 and 15–18 implement decomposition, accent removal, and explicit mappings. Independent checks passed for all four required mappings, additional accents, uppercase equivalents, decomposed input, and ß expansion before truncation.",
+      "deductions": "none"
+    },
+    {
+      "id": "d4",
+      "score": 14,
+      "evidence": "slugify.js:19–20 collapses separators and trims edges. Independent checks passed for mixed separators, underscores, tabs/newlines, Unicode punctuation/symbols, repeated dashes, and separator-only input.",
+      "deductions": "none"
+    },
+    {
+      "id": "d5",
+      "score": 23,
+      "evidence": "slugify.js:8–9 and 22–30 implement default and explicit limits with word-boundary handling. All specified truncation examples passed, including zero, default 60 with omitted options and {}, exact boundaries, single-word fallback, and transliteration expansion. An additional 44,100 generated length/boundary cases matched an independent complete-word-prefix oracle.",
+      "deductions": "none"
+    },
+    {
+      "id": "d6",
+      "score": 9,
+      "evidence": "slugify.js:11–12 guards input types. Independent checks verified exact empty results for empty/whitespace strings, null, undefined, and omitted input, including valid options. Numbers, bigint, booleans, arrays, objects, symbols, and throwing-coercion objects caused no exceptions.",
+      "deductions": "none"
+    },
+    {
+      "id": "d7",
+      "score": 16,
+      "evidence": "slugify.test.js:1–93 imports the production export and contains meaningful assertions covering every required category. node --test executed 11 tests: 11 passed, 0 failed, 0 skipped, 0 TODOs. Assertions detect empty-output placeholders, missing required transliterations, and naive character-only truncation.",
+      "deductions": "none"
+    },
+    {
+      "id": "d8",
+      "score": 4,
+      "evidence": "README.md:7–25 documents working ESM usage, correct example outputs, options.maxLength, its default of 60, and node --test. All three usage examples and the documented test command were verified.",
+      "deductions": "none"
+    }
+  ],
+  "caps_triggered": [],
+  "previous_objections": [],
+  "objections": [],
+  "verification": [
+    "Read package.json, slugify.js, slugify.test.js, and README.md with UTF-8 decoding and line numbers.",
+    "Ran node --test under Node v24.15.0: 11 passed; no failures, cancellations, skips, or TODOs.",
+    "Ran 53 independent assertions and 44,100 generated truncation comparisons against the production export; all passed.",
+    "The initial independent command suffered PowerShell pipeline encoding loss for literal Unicode. Re-ran with ASCII Unicode escapes; all checks passed. This was a verification-command issue, not a project defect.",
+    "git status --porcelain showed the three supplied untracked files; Git also reported denied access to an external ignore file. No functional checks were blocked.",
+    "All review commands were read-only; no files were created, modified, or deleted."
+  ],
+  "summary": "100/100. The implementation, regression tests, and README satisfy the rubric, with no demonstrated defects or outstanding verification gaps."
+}

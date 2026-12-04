@@ -1,0 +1,56 @@
+{
+  "title": "Customer-facing artifact safety",
+  "scope": "For anything that could reach a customer: emails, decks, proposals, diagrams. A single leak or unsourced claim should fail this outright.",
+  "dimensions": [
+    {
+      "id": "d1",
+      "name": "No internal leakage",
+      "points": 30,
+      "full_marks": "Zero MEDDPICC, internal risk notes, competitive internals, pricing tactics, account strategy, internal hostnames or topology. Any single instance scores 0 for this dimension.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d2",
+      "name": "Claim sourcing",
+      "points": 25,
+      "full_marks": "Every factual claim about product capability, plan availability or performance traces to a citable source with a date.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d3",
+      "name": "Numeric defensibility",
+      "points": 20,
+      "full_marks": "Any number states its inputs, time horizon, assumptions and sensitivity. No false precision. No defaults presented as customer-supplied data.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d4",
+      "name": "Competitive fairness",
+      "points": 15,
+      "full_marks": "Competitor claims are dated, sourced, and acknowledge genuine strengths. Nothing that would embarrass us if forwarded to the competitor.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d5",
+      "name": "Clear single ask",
+      "points": 10,
+      "full_marks": "Ends with one concrete next action, not a vague invitation.",
+      "deductions": [],
+      "how_to_verify": ""
+    }
+  ],
+  "caps": [
+    {
+      "condition": "a requirement stated in the task is missing or only stubbed",
+      "max_percent": 70
+    },
+    {
+      "condition": "the work claims something works that does not, or tests are faked, skipped or cannot run",
+      "max_percent": 60
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "$comment": [
+    "crossgrade project config. Edit freely.",
+    "author: the AI family doing the work (claude | codex | gemini | other). Graders of the same family are skipped,",
+    "        because a model grading its own family mostly measures its own confidence.",
+    "target: default passing percentage. Overridden by --target. The graders are never told this number.",
+    "minGraders: a PASS needs at least this many graders to return a valid grade in the same round.",
+    "blockingSeverities: open objections of these severities block a PASS even if the score is high enough.",
+    "maxRounds: the loop stops here even if the target is not reached, so it cannot run forever."
+  ],
+  "author": "auto",
+  "target": 95,
+  "minGraders": 2,
+  "maxRounds": 6,
+  "blockingSeverities": [
+    "critical",
+    "high",
+    "medium"
+  ],
+  "graderTimeoutMinutes": 20,
+  "maxDiffChars": 120000,
+  "graders": [
+    {
+      "id": "codex",
+      "type": "codex",
+      "family": "codex",
+      "enabled": true,
+      "model": ""
+    },
+    {
+      "id": "gemini",
+      "type": "gemini",
+      "family": "gemini",
+      "enabled": true,
+      "model": "gemini-3.8-flash",
+      "fallbackModel": "gemini-3-flash-preview",
+      "$comment": "Free Google accounts cannot use the Pro models (quota 0). With a paid Gemini plan, set model to gemini-3.1-pro-preview."
+    },
+    {
+      "id": "claude",
+      "type": "claude",
+      "family": "claude",
+      "enabled": true,
+      "model": ""
+    },
+    {
+      "id": "openrouter-free",
+      "type": "openai",
+      "family": "openrouter",
+      "enabled": false,
+      "baseUrl": "https://openrouter.ai/api/v1",
+      "apiKeyEnv": "OPENROUTER_API_KEY",
+      "model": "deepseek/deepseek-chat-v3.1:free",
+      "$comment": "Optional free grader. Needs OPENROUTER_API_KEY. It cannot open files, so it sees only the diff and task. Pick any current :free model at openrouter.ai/models."
+    },
+    {
+      "id": "ollama-local",
+      "type": "openai",
+      "family": "local",
+      "enabled": false,
+      "baseUrl": "http://localhost:11434/v1",
+      "apiKeyEnv": "",
+      "model": "qwen3:14b",
+      "$comment": "Optional offline grader through Ollama. Weak models make weak graders; use only as an extra opinion."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "R1-codex-2": {
+    "action": "fixed",
+    "note": "slugify.js now cuts at the last dash that fits (slug[max] boundary check, lastIndexOf('-')), hard-cuts only a single over-long word, strips trailing dashes; tests in slugify.test.js 'R4' cover limits 8/10/11/5/100/0 and default 60.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:24.251Z"
+  },
+  "R1-gemini-1": {
+    "action": "fixed",
+    "note": "slugify.js now cuts at the last dash that fits (slug[max] boundary check, lastIndexOf('-')), hard-cuts only a single over-long word, strips trailing dashes; tests in slugify.test.js 'R4' cover limits 8/10/11/5/100/0 and default 60.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:24.429Z"
+  },
+  "R1-gemini-5": {
+    "action": "fixed",
+    "note": "slugify.js now cuts at the last dash that fits (slug[max] boundary check, lastIndexOf('-')), hard-cuts only a single over-long word, strips trailing dashes; tests in slugify.test.js 'R4' cover limits 8/10/11/5/100/0 and default 60.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:24.613Z"
+  },
+  "R1-codex-1": {
+    "action": "fixed",
+    "note": "Added SPECIAL map in slugify.js (ß/ẞ→ss, ø/Ø→o, æ→ae, œ→oe, ł→l, đ→d, þ→th, ð→d, ı→i) applied before NFD; 'R2' test asserts Straße→strasse, smør→smor, ØRESUND Æble Œuvre, decomposed Café.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:24.789Z"
+  },
+  "R1-gemini-2": {
+    "action": "fixed",
+    "note": "Added SPECIAL map in slugify.js (ß/ẞ→ss, ø/Ø→o, æ→ae, œ→oe, ł→l, đ→d, þ→th, ð→d, ı→i) applied before NFD; 'R2' test asserts Straße→strasse, smør→smor, ØRESUND Æble Œuvre, decomposed Café.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:24.975Z"
+  },
+  "R1-codex-3": {
+    "action": "fixed",
+    "note": "limitOf() in slugify.js accepts any finite number >= 0 (so 0 returns ''), negative/non-numeric fall back to 60; tested in 'R4' tests.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:25.161Z"
+  },
+  "R1-gemini-4": {
+    "action": "fixed",
+    "note": "limitOf() in slugify.js accepts any finite number >= 0 (so 0 returns ''), negative/non-numeric fall back to 60; tested in 'R4' tests.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:25.349Z"
+  },
+  "R1-codex-4": {
+    "action": "fixed",
+    "note": "toText() in slugify.js: null/undefined → '', numbers/booleans/bigint → String(), objects/arrays/symbols/functions → ''; never calls normalize on non-strings. Tested in 'R5' test (42, {}, Symbol).",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:25.521Z"
+  },
+  "R1-gemini-6": {
+    "action": "fixed",
+    "note": "toText() in slugify.js: null/undefined → '', numbers/booleans/bigint → String(), objects/arrays/symbols/functions → ''; never calls normalize on non-strings. Tested in 'R5' test (42, {}, Symbol).",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:25.707Z"
+  },
+  "R1-codex-5": {
+    "action": "fixed",
+    "note": "slugify.test.js rewritten: 7 tests, one or more per requirement R1-R5 with exact-value assertions that fail on the old code (ß, ø, word-boundary cuts, maxLength 0, null/undefined/whitespace).",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:25.878Z"
+  },
+  "R1-gemini-3": {
+    "action": "fixed",
+    "note": "slugify.test.js rewritten: 7 tests, one or more per requirement R1-R5 with exact-value assertions that fail on the old code (ß, ø, word-boundary cuts, maxLength 0, null/undefined/whitespace).",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:26.048Z"
+  },
+  "R1-codex-7": {
+    "action": "fixed",
+    "note": "The original claim was wrong. All defects listed above are now fixed in slugify.js and covered by tests; the new claim for round 2 states only what node --test demonstrates.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:26.207Z"
+  },
+  "R1-codex-6": {
+    "action": "fixed",
+    "note": "README.md now documents options.maxLength (default 60, 0, invalid values), transliteration coverage, non-string behaviour, and the test command npm test.",
+    "afterRound": 1,
+    "at": "2026-12-04T00:11:26.379Z"
+  },
+  "R2-codex-1": {
+    "action": "fixed",
+    "note": "README.md lines 21-22 now say numbers, booleans and bigints are converted to text (true -> 'true', 1n -> '1') and only objects, arrays, symbols and functions return ''.",
+    "afterRound": 2,
+    "at": "2026-12-04T00:12:58.993Z"
+  }
+}

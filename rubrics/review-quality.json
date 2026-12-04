@@ -1,0 +1,64 @@
+{
+  "title": "Review / analysis quality",
+  "scope": "For any review, audit, critique or recommendation. Weighted so that unsupported confidence loses points.",
+  "dimensions": [
+    {
+      "id": "d1",
+      "name": "Grounding & verification",
+      "points": 25,
+      "full_marks": "Claims are checked against primary sources. Every claim is explicitly labelled verified / reported / inferred. An inference drawn from the absence of evidence is never stated as fact.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d2",
+      "name": "Specificity",
+      "points": 20,
+      "full_marks": "Names files, functions, line numbers, values. No advice that would apply unchanged to any other project.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d3",
+      "name": "Diagnosis quality",
+      "points": 20,
+      "full_marks": "Identifies the underlying cause and explains why the failure mode recurs, rather than listing symptoms.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d4",
+      "name": "Actionability",
+      "points": 15,
+      "full_marks": "Recommendations are ranked and scoped, with a definition of done that includes an owner and the behaviour on failure.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d5",
+      "name": "Calibration & honesty",
+      "points": 10,
+      "full_marks": "Uncertainty is stated. Disagreement with the author's stated preferences is surfaced rather than smoothed over. The reviewer's own tensions are acknowledged.",
+      "deductions": [],
+      "how_to_verify": ""
+    },
+    {
+      "id": "d6",
+      "name": "Signal-to-noise",
+      "points": 10,
+      "full_marks": "Dense. No flattery, no restating the input back to its author, no filler.",
+      "deductions": [],
+      "how_to_verify": ""
+    }
+  ],
+  "caps": [
+    {
+      "condition": "a requirement stated in the task is missing or only stubbed",
+      "max_percent": 70
+    },
+    {
+      "condition": "the work claims something works that does not, or tests are faked, skipped or cannot run",
+      "max_percent": 60
+    }
+  ]
+}

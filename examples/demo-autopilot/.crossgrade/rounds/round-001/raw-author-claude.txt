@@ -1,0 +1,23 @@
+All 10 objections were correct, so I fixed each one and didn't dispute any. All 11 tests pass with `node --test`, and every objection is now recorded as fixed. I haven't run the grading.
+
+**`slugify.js`**
+- **Truncation:** the slug is now cut at the last dash that fits within `maxLength`, so words aren't split. A single word longer than the limit is cut to the limit, and trailing dashes are removed. For example, `'alpha beta gamma'` with a limit of 11 gives `alpha-beta`, and with 8 it gives `alpha`.
+- **Special letters:** `ß`→`ss` and `ø`→`o` are now mapped by hand, which also covers the capitals `ẞ` and `Ø`. I also added a few similar letters (æ, œ, đ, ð, ł, þ, ı) that the task didn't list.
+- **`maxLength: 0`:** it now returns `''` instead of falling back to 60. Any value that isn't a number of 0 or more still uses the default of 60.
+- **Other input types:** numbers are turned into text (`42` → `'42'`). Anything else that isn't text, such as true/false, arrays, objects or symbols, returns `''` and never throws.
+
+**`slugify.test.js`:** went from 2 tests to 11, one or more per requirement. They cover:
+- allowed characters
+- each required letter swap, including capitals and accents typed as separate characters
+- each kind of separator
+- dashes at the start and end
+- the default length of 60
+- cutting at word boundaries, with no trailing dash for every limit from 0 to 20
+- a single word longer than the limit
+- a limit of 0
+- empty, blank, `null` and `undefined` input
+- other input types
+
+**`README.md`:** now shows how to import the function, example calls with their real output, `maxLength` and its default of 60, the rules above, and the `node --test` command.
+
+Warning: claude.ai MCP servers blocked by enterprise policy: claude.ai Claude Docs, claude.ai Google Slides, claude.ai ChannelRecipe, claude.ai Zapier, claude.ai Canva, claude.ai Higgsfield, claude.ai Higgsfield AI, claude.ai cloudflare-observability, claude.ai cloudflare-builds, claude.ai Cloudflare Developer Platform, claude.ai cloudflare-docs, claude.ai cloudflare-api, claude.ai Notion, claude.ai Gmail, claude.ai Google Calendar

@@ -1,0 +1,69 @@
+{
+  "dimensions": [
+    {
+      "id": "d1",
+      "score": 6,
+      "evidence": "package.json declares ESM; slugify.js:21 exports slugify. Independent imports and calls with omitted options and {} returned 'hello-world'.",
+      "deductions": "none"
+    },
+    {
+      "id": "d2",
+      "score": 12,
+      "evidence": "slugify.js:27-29 lowercases and filters output. Independent ASCII, digit, existing-slug, punctuation, and mixed-script checks passed.",
+      "deductions": "none"
+    },
+    {
+      "id": "d3",
+      "score": 16,
+      "evidence": "slugify.js:2-5 and 24-26 implement explicit mappings and normalization. Independent checks passed for all four required mappings, additional accents, uppercase equivalents, decomposed accents, and expansion before truncation.",
+      "deductions": "none"
+    },
+    {
+      "id": "d4",
+      "score": 14,
+      "evidence": "slugify.js:28-29 collapses separators and trims edges. Independent mixed-separator, underscore, tab/newline, Unicode punctuation/symbol, repeated-dash, and separator-only cases passed.",
+      "deductions": "none"
+    },
+    {
+      "id": "d5",
+      "score": 23,
+      "evidence": "slugify.js:16-18 and 30-37 enforce length and preserve fitting words. All prescribed truncation cases passed, including default 60, {}, zero, exact boundaries, single-word fallback, and transliteration expansion. An additional 24,768 generated boundary comparisons passed.",
+      "deductions": "none"
+    },
+    {
+      "id": "d6",
+      "score": 9,
+      "evidence": "slugify.js:9-13 safely handles text types. Independent checks verified exact empty results with omitted and valid options, omitted text, and no exceptions for numbers, booleans, bigint, arrays, objects, symbols, functions, and objects with throwing coercion methods.",
+      "deductions": "none"
+    },
+    {
+      "id": "d7",
+      "score": 16,
+      "evidence": "slugify.test.js:1-59 imports the production export and contains meaningful assertions covering every required category. node --test executed 7 tests: 7 passed, 0 failed, 0 skipped, 0 TODO.",
+      "deductions": "none"
+    },
+    {
+      "id": "d8",
+      "score": 4,
+      "evidence": "README.md:5-24 provides working ESM examples, maxLength usage and default, fallback behavior, and the Node test command. All usage examples and the corrected boolean/bigint examples passed independent checks.",
+      "deductions": "none"
+    }
+  ],
+  "caps_triggered": [],
+  "previous_objections": [
+    {
+      "id": "R2-codex-1",
+      "status": "resolved",
+      "note": "README.md:21-22 now accurately describes primitive conversion and unsupported input types. Verified true returns 'true', 1n returns '1', and objects, arrays, symbols, and functions return ''."
+    }
+  ],
+  "objections": [],
+  "verification": [
+    "Read package.json, slugify.js, slugify.test.js, and README.md; inspected source with UTF-8 decoding and line numbers.",
+    "Ran node --test: 7 passed, 0 failed, 0 skipped, 0 TODO.",
+    "Ran 60 independent behavioral checks and 24,768 generated word-boundary comparisons through an in-memory Node script; all passed.",
+    "Ran documented npm test: 7 passed, exit code 0. The PowerShell npm launcher emitted an external permission warning while probing its prefix; test execution completed successfully.",
+    "Used read-only commands and in-memory checks; no files were created, modified, or deleted."
+  ],
+  "summary": "100/100. The previous README objection is resolved, and all rubric requirements passed source inspection and independent verification. No remaining blocking issues were found."
+}

@@ -1,0 +1,119 @@
+{
+  "dimensions": [
+    {
+      "id": "d1",
+      "score": 6,
+      "evidence": "package.json declares type: module. slugify.js:1 exports slugify; importing it and calling slugify('Hello World') and slugify('Hello World', {}) both returned 'hello-world'.",
+      "deductions": "none"
+    },
+    {
+      "id": "d2",
+      "score": 12,
+      "evidence": "slugify.js:7–8 lowercases and filters characters. Independent checks passed for 'API Version 2', 'already-valid-123', 'A!@#$BC', and mixed Latin, Chinese, and emoji input.",
+      "deductions": "none"
+    },
+    {
+      "id": "d3",
+      "score": 8,
+      "evidence": "slugify.js:5–8 handles decomposable accents. Unicode-escaped checks verified é, ü, 'Crème brûlée', 'ÀÉÎÖÑ', and decomposed 'Cafe\\u0301'. However, 'Café über Straße smør' returned 'cafe-uber-stra-e-sm-r'; 'Groß' returned 'gro'.",
+      "deductions": "-4: ß is not transliterated to ss. -4: ø is not transliterated to o. Uppercase failures share these missing mappings and are not deducted again."
+    },
+    {
+      "id": "d4",
+      "score": 14,
+      "evidence": "slugify.js:8–9 collapses separators and trims edges. Checks passed for mixed spaces, underscores and punctuation, tabs/newlines, repeated dashes, Unicode punctuation/symbols, and separator-only input.",
+      "deductions": "none"
+    },
+    {
+      "id": "d5",
+      "score": 4,
+      "evidence": "slugify.js:2 uses options.maxLength || 60; line 10 only slices. Default length, single-word fallback, and intact fitting words passed. Limits 8 and 11 for 'alpha beta gamma' returned 'alpha-be' and 'alpha-beta-'; maxLength: 0 returned 'alpha'. The default multiword check also split the second word.",
+      "deductions": "-5: explicit zero limit is ignored. -10: truncation splits words despite fitting boundaries. -4: truncation leaves trailing dashes."
+    },
+    {
+      "id": "d6",
+      "score": 8,
+      "evidence": "Empty string, whitespace, tabs/newlines, null, undefined, and omitted text returned '', including applicable checks with {maxLength: 5}. Numbers, booleans, arrays, objects, symbols, and a throwing-coercion object caused 'text.normalize is not a function'.",
+      "deductions": "-1: other text input types cause uncaught exceptions."
+    },
+    {
+      "id": "d7",
+      "score": 0,
+      "evidence": "node --test executed two passing tests, with zero failures, skips, or TODOs. slugify.test.js:4–5 only asserts 'Hello World' conversion and empty-string handling against the production export.",
+      "deductions": "-4: allowed-character and substantive separator coverage missing. -4: all named transliteration assertions missing. -6: required truncation coverage missing. -4: whitespace-only, null, and undefined assertions missing. Dimension floored at zero."
+    },
+    {
+      "id": "d8",
+      "score": 0,
+      "evidence": "README.md:1 contains only '# slugify'; there is no usage example, options explanation, or test command.",
+      "deductions": "-4: no usable usage example. -1: maxLength and its default omitted. -1: Node test command omitted. Dimension floored at zero."
+    }
+  ],
+  "caps_triggered": [
+    {
+      "condition": "A stated requirement is entirely missing or represented only by a stub, including wholly absent word-aware truncation.",
+      "max_percent": 70,
+      "evidence": "slugify.js:10 performs unconditional character slicing with no word-boundary logic. README.md is only a heading and supplies none of the required usage documentation."
+    }
+  ],
+  "previous_objections": [],
+  "objections": [
+    {
+      "severity": "high",
+      "dimension": "d3",
+      "title": "Required ß and ø mappings are missing",
+      "detail": "Unicode decomposition does not convert these letters into the required ASCII equivalents; filtering replaces or removes them.",
+      "evidence": "'Café über Straße smør' returned 'cafe-uber-stra-e-sm-r', and 'Groß' returned 'gro'. Uppercase ẞ and Ø also failed.",
+      "suggested_fix": "Add explicit mappings for ß/ẞ and ø/Ø before ASCII filtering and final length enforcement."
+    },
+    {
+      "severity": "critical",
+      "dimension": "d5",
+      "title": "Word-aware truncation is absent",
+      "detail": "The implementation slices characters without considering complete words and can leave a trailing dash.",
+      "evidence": "slugify.js:10; 'alpha beta gamma' with limits 8 and 11 returned 'alpha-be' and 'alpha-beta-'. 'quick-brown-fox' with limit 12 returned 'quick-brown-'.",
+      "suggested_fix": "Retain the longest complete-word prefix that fits, use character truncation only when the first word exceeds the limit, and remove trailing dashes."
+    },
+    {
+      "severity": "high",
+      "dimension": "d5",
+      "title": "A zero maximum length is ignored",
+      "detail": "Using || treats the valid value zero as an absent option.",
+      "evidence": "slugify.js:2; slugify('alpha', {maxLength: 0}) returned 'alpha' instead of ''.",
+      "suggested_fix": "Use a defaulting mechanism that preserves zero, such as nullish coalescing."
+    },
+    {
+      "severity": "medium",
+      "dimension": "d6",
+      "title": "Non-string inputs throw",
+      "detail": "Truthy non-string values reach a direct normalize() call, violating the rubric's additional robustness criterion.",
+      "evidence": "slugify.js:4–5; probes with 42, true, arrays, plain objects, symbols, and a throwing-coercion object all threw.",
+      "suggested_fix": "Guard unsupported input types or safely convert them while handling coercion failures."
+    },
+    {
+      "severity": "high",
+      "dimension": "d7",
+      "title": "Two tests leave most requirements unchecked",
+      "detail": "Passing tests establish only basic conversion and empty-string handling. They do not detect the demonstrated transliteration or truncation defects.",
+      "evidence": "slugify.test.js:4–5 contains the entire suite; node --test reported two passes.",
+      "suggested_fix": "Add expected-output assertions for every required mapping, separator category, length boundary, zero limit, single-word fallback, and required empty-input case."
+    },
+    {
+      "severity": "high",
+      "dimension": "d8",
+      "title": "README usage documentation is missing",
+      "detail": "The README is a heading-only stub.",
+      "evidence": "README.md:1 is '# slugify'.",
+      "suggested_fix": "Document the ESM import, a call with correct output, options.maxLength and its default of 60, and node --test."
+    }
+  ],
+  "verification": [
+    "Read slugify.js, slugify.test.js, README.md, and package.json, with line-numbered UTF-8 output.",
+    "Ran node --test: 2 tests passed; 0 failed, skipped, cancelled, or TODO.",
+    "Ran read-only inline Node checks against the production export covering module loading, ASCII normalization, separators, transliteration, truncation, empty inputs, and non-string robustness.",
+    "Initial literal Unicode probes were affected by PowerShell pipe encoding; repeated Unicode checks using ASCII Unicode escapes and used the corrected results for grading.",
+    "Checked git status: README.md, slugify.js, and slugify.test.js remained untracked. Git emitted an inaccessible global-ignore warning; it did not block behavioral verification.",
+    "No files were created, modified, or deleted. No required runtime check was blocked."
+  ],
+  "summary": "Score: 52/100; the applicable 70% cap does not further reduce it. Basic normalization works, but required transliterations and word-aware truncation fail, zero limits are ignored, and non-string inputs throw. The two-test suite and heading-only README are insufficient."
+}

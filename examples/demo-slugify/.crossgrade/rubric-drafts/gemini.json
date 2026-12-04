@@ -1,0 +1,101 @@
+{
+  "title": "Slugify Module Rubric",
+  "scope": "Grading the slugify.js implementation, its test suite, and documentation. Focuses on character transformation, transliteration, dash normalization, length constraints with word-boundary awareness, and input robustness.",
+  "dimensions": [
+    {
+      "id": "d1",
+      "name": "Character Set and Case",
+      "points": 15,
+      "full_marks": "The output contains only lowercase a-z, 0-9, and single dashes. No other symbols, spaces, or uppercase letters remain in the final string.",
+      "deductions": [
+        "-10: Any uppercase letters remain in the output.",
+        "-10: Output contains characters outside the allowed set (a-z, 0-9, -).",
+        "-5: Non-Latin characters (not covered by transliteration) are preserved rather than replaced by dashes or removed."
+      ],
+      "how_to_verify": "Read slugify.js regex/logic; test with inputs like 'A!@#$BC' and verify the output is 'a-bc'."
+    },
+    {
+      "id": "d2",
+      "name": "Transliteration of Accented Characters",
+      "points": 15,
+      "full_marks": "Accented Latin letters are correctly mapped to their non-accented equivalents (é->e, ü->u, ß->ss, ø->o, etc.) as specified.",
+      "deductions": [
+        "-10: Accents are simply stripped or replaced by dashes rather than transliterated.",
+        "-5: Missing mapping for one or more explicitly required characters (e.g., ß becomes 'b' or '-' instead of 'ss')."
+      ],
+      "how_to_verify": "Examine the transliteration mapping in slugify.js; run tests with 'Crème brûlée' and 'Groß' to ensure outputs 'creme-brulee' and 'gross'."
+    },
+    {
+      "id": "d3",
+      "name": "Separator Normalization",
+      "points": 15,
+      "full_marks": "Any run of spaces, underscores, or punctuation becomes exactly one dash. The slug never starts or ends with a dash.",
+      "deductions": [
+        "-5: Double or multiple consecutive dashes exist in the output (e.g., 'foo--bar').",
+        "-5: Leading or trailing dashes are present (e.g., '-foo-bar-').",
+        "-5: Underscores are not treated as separators and remain in the output."
+      ],
+      "how_to_verify": "Test with input '  __Hello - World!!  ' and verify output is 'hello-world'."
+    },
+    {
+      "id": "d4",
+      "name": "Length Constraint and Word Boundaries",
+      "points": 20,
+      "full_marks": "The slug is restricted to options.maxLength (default 60). If cutting is necessary, the slug is cut at a dash boundary if one exists within the limit to avoid splitting a word. No trailing dash remains after cutting.",
+      "deductions": [
+        "-5: Default maxLength is not 60.",
+        "-10: The string is cut in the middle of a word even when a dash separator was available earlier in the string (e.g., 'foo-bar' with limit 6 results in 'foo-ba' instead of 'foo').",
+        "-5: A trailing dash is left after the length cut."
+      ],
+      "how_to_verify": "Test slugify('quick-brown-fox', {maxLength: 12}) which should result in 'quick-brown' (not 'quick-brown-'). Test slugify('a'.repeat(70)) to check default limit."
+    },
+    {
+      "id": "d5",
+      "name": "Robustness and Input Safety",
+      "points": 10,
+      "full_marks": "The function returns an empty string for null, undefined, empty, or whitespace-only input. It never throws an exception regardless of input type.",
+      "deductions": [
+        "-10: Calling the function with null or undefined throws an error.",
+        "-5: Whitespace-only input returns something other than an empty string (e.g., a dash)."
+      ],
+      "how_to_verify": "Run slugify(null), slugify(undefined), and slugify('   ') in a Node REPL or test file."
+    },
+    {
+      "id": "d6",
+      "name": "Test Suite Quality",
+      "points": 15,
+      "full_marks": "Tests are implemented using `node --test` and cover every specific requirement (case, charset, transliteration, separators, length/clipping, and safety).",
+      "deductions": [
+        "-10: Tests fail when run with `node --test`.",
+        "-5: One or more requirements (e.g., word-boundary clipping or transliteration) are not actually asserted in the tests.",
+        "-15: Tests are 'faked' (e.g., use an empty test body or assertions that can't fail)."
+      ],
+      "how_to_verify": "Run `node --test slugify.test.js` and inspect the test file for assertion coverage of all requirements."
+    },
+    {
+      "id": "d7",
+      "name": "Documentation and Module Structure",
+      "points": 10,
+      "full_marks": "README.md provides clear usage instructions including the options object. The module correctly exports the function as specified.",
+      "deductions": [
+        "-5: README is missing or does not explain the options/maxLength parameter.",
+        "-5: The module does not export the function correctly (e.g., incorrect named vs default export)."
+      ],
+      "how_to_verify": "Read README.md for usage examples; check slugify.js for the export statement."
+    }
+  ],
+  "caps": [
+    {
+      "condition": "The project does not run or the tests fail to execute via `node --test`",
+      "max_percent": 50
+    },
+    {
+      "condition": "A core functional requirement (transliteration or word-boundary clipping) is completely missing",
+      "max_percent": 70
+    },
+    {
+      "condition": "Tests are faked, disabled, or do not actually assert the requirements",
+      "max_percent": 30
+    }
+  ]
+}
