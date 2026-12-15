@@ -234,3 +234,17 @@ test('the per-user ~/.crossgrade quota folder is never mistaken for a project', 
   assert.equal(r.stdout.split(/\r?\n/)[0], `project: ${proj}`, r.stdout);
   await rm(home, { recursive: true, force: true });
 });
+
+test('a fix that is committed counts as a change (not "no file changed")', async () => {
+  const dir = await project();
+  cli(dir, ['rubric', '--task', 'Make main.js print the right thing']);
+  let r = cli(dir, ['grade', '--target', '95']);
+  assert.equal(r.code, 3, r.err + r.out);
+  await writeFile(path.join(dir, 'main.js'), 'console.log("hello") // fixed-marker\n');
+  git(dir, 'commit', '-qam', 'fix');
+  cli(dir, ['respond', 'R1-g1-1', 'fixed', 'changed main.js line 1 (fixed-marker), committed']);
+  cli(dir, ['respond', 'R1-g2-1', 'fixed', 'changed main.js line 1 (fixed-marker), committed']);
+  r = cli(dir, ['grade']);
+  assert.doesNotMatch(r.out, /no file changed|work did not change/, r.out);
+  assert.equal(r.code, 0, r.out + r.err);
+});

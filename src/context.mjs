@@ -51,8 +51,9 @@ export async function collectWork(cwd, { base, maxDiffChars = 120000 } = {}) {
   const untrackedRaw = (await git(cwd, ['ls-files', '--others', '--exclude-standard', '--', '.', EXCLUDE])) ?? '';
   const untracked = untrackedRaw.split(/\r?\n/).filter(Boolean);
 
-  // Fingerprint = diff + content of untracked files (bounded). Same fingerprint => same work.
-  const h = [diff];
+  // Fingerprint = HEAD commit + diff + content of untracked files (bounded). Same fingerprint => same
+  // work. HEAD is included so a fix that was committed between rounds still counts as a change.
+  const h = [diff, head];
   for (const f of untracked.slice(0, 500)) {
     try {
       const st = await stat(path.join(cwd, f));
