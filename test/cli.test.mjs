@@ -1,7 +1,7 @@
 // End-to-end: a real git repo, the real CLI, two fake graders. Exercises the full loop and the guards.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -219,4 +219,18 @@ test('a grader that failed a round still sees the author answers given before it
   const p3 = await readFile(path.join(dir, '.crossgrade', 'rounds', 'round-003', 'prompt-g2.md'), 'utf8');
   assert.match(p3, /author response: FIXED/);
   assert.equal(r.code, 0, r.out);
+});
+
+test('the per-user ~/.crossgrade quota folder is never mistaken for a project', async () => {
+  const home = await mkdtemp(path.join(tmpdir(), 'crossgrade-home-'));
+  const userDir = path.join(home, '.crossgrade');
+  const proj = path.join(home, 'proj');
+  await mkdir(userDir, { recursive: true });
+  await mkdir(proj);
+  await writeFile(path.join(userDir, 'quota.json'), '{}');
+  const r = spawnSync(process.execPath, [CLI, 'doctor'], {
+    cwd: proj, encoding: 'utf8', env: { ...process.env, CROSSGRADE_HOME: userDir }, timeout: 60000,
+  });
+  assert.equal(r.stdout.split(/\r?\n/)[0], `project: ${proj}`, r.stdout);
+  await rm(home, { recursive: true, force: true });
 });

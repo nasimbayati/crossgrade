@@ -1,6 +1,7 @@
 // Everything crossgrade remembers about a project lives in <project>/.crossgrade/.
 // Plain JSON and Markdown, so a human (or the primary AI) can read every decision.
 import path from 'node:path';
+import os from 'node:os';
 import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import { readJson, writeJson, writeText } from './util.mjs';
@@ -75,11 +76,17 @@ export function paths(projectDir) {
   };
 }
 
-/** Walk up from cwd to find an existing .crossgrade folder; else use cwd. */
+/**
+ * Walk up from cwd to find an existing .crossgrade folder; else use cwd.
+ * ~/.crossgrade holds the per-user quota record, not a project, so it never counts: otherwise every
+ * project inside the home folder would be mistaken for the home folder itself.
+ */
 export function findProject(start = process.cwd()) {
+  const userDirs = [path.join(os.homedir(), DIR_NAME), process.env.CROSSGRADE_HOME].filter(Boolean).map((d) => path.resolve(d));
   let dir = path.resolve(start);
   for (;;) {
-    if (existsSync(path.join(dir, DIR_NAME))) return dir;
+    const candidate = path.join(dir, DIR_NAME);
+    if (existsSync(candidate) && !userDirs.includes(path.resolve(candidate))) return dir;
     const parent = path.dirname(dir);
     if (parent === dir) return path.resolve(start);
     dir = parent;

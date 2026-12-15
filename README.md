@@ -247,7 +247,7 @@ open a terminal tab in the Pane and run `crossgrade loop --author claude --targe
 npm test
 ```
 
-19 tests, no model calls: scoring, objection tracking, the pass rule, integrity checks, and a full
+20 tests, no model calls: scoring, objection tracking, the pass rule, integrity checks, and a full
 loop through the real CLI with fake graders (including a fake "fixed" that must be caught, a
 refused target-lowering, a refused rubric edit, a grader that writes files, the opencode
 output format, and the daily-quota skip).
