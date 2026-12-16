@@ -16,8 +16,9 @@ const HELP = `crossgrade — independent AI graders for your AI's work
   crossgrade doctor [--ping]                      which graders are installed (--ping: really call each)
   crossgrade rubric [--task "..."|--task-file f] [--from <template>] [--note "..."] [--base <ref>]
                                                   graders write the rubric (in parallel), then merge it
-  crossgrade grade [--target 98] [--claim "..."|--claim-file f] [--base <ref>]
+  crossgrade grade [--target 98] [--claim "..."|--claim-file f] [--base <ref>] [--audit]
                                                   one grading round; exit 0 = PASS, 3 = not yet, 4 = inconclusive
+                                                  --audit: graders list every finding at once (good for round 1)
   crossgrade respond <id> fixed|dispute "<note>"  author answers one objection before the next round
   crossgrade status                               scores so far + open objections
   crossgrade report                               print .crossgrade/REPORT.md

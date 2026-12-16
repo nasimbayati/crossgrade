@@ -248,3 +248,21 @@ test('a fix that is committed counts as a change (not "no file changed")', async
   assert.doesNotMatch(r.out, /no file changed|work did not change/, r.out);
   assert.equal(r.code, 0, r.out + r.err);
 });
+
+test('--audit asks graders for every finding at once, and the round is marked as an audit', async () => {
+  const dir = await project();
+  cli(dir, ['rubric', '--task', 't']);
+  const r1 = cli(dir, ['grade', '--target', '95', '--audit', '--json']);
+  assert.equal(JSON.parse(r1.out).audit, true);
+  const p1 = await readFile(path.join(dir, '.crossgrade', 'rounds', 'round-001', 'prompt-g1.md'), 'utf8');
+  assert.match(p1, /AUDIT ROUND/);
+  assert.doesNotMatch(p1, /Three real\s+objections beat twenty/);
+  const md = await readFile(path.join(dir, '.crossgrade', 'rounds', 'round-001', 'report.md'), 'utf8');
+  assert.match(md, /audit round/i);
+  // The next round, without the flag, is a normal round again.
+  const r2 = cli(dir, ['grade', '--json']);
+  assert.equal(JSON.parse(r2.out).audit, false);
+  const p2 = await readFile(path.join(dir, '.crossgrade', 'rounds', 'round-002', 'prompt-g1.md'), 'utf8');
+  assert.match(p2, /Three real\s+objections beat twenty/);
+  assert.doesNotMatch(p2, /AUDIT ROUND/);
+});

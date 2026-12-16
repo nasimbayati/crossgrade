@@ -89,6 +89,13 @@ crossgrade report
 
 Exit codes of `grade`: `0` PASS, `3` not yet, `4` inconclusive (graders failed), `1` error.
 
+**Audit round.** Normally graders are told not to pad: three real objections beat twenty speculative
+ones. That keeps reports readable, but problems then surface a few per round. `crossgrade grade --audit`
+asks the graders, for that round only, to list every problem they can find, so you can fix them all in
+one pass. Uncertain findings still come back as low-severity questions, which never block a PASS. The
+round is scored and tracked like any other, and its report says it was an audit round. It is most
+useful as the first round.
+
 ---
 
 ## What "PASS" means
@@ -247,17 +254,17 @@ open a terminal tab in the Pane and run `crossgrade loop --author claude --targe
 npm test
 ```
 
-22 tests, no model calls: scoring, objection tracking, the pass rule, integrity checks, and a full
+23 tests, no model calls: scoring, objection tracking, the pass rule, integrity checks, and a full
 loop through the real CLI with fake graders (including a fake "fixed" that must be caught, a
 refused target-lowering, a refused rubric edit, a grader that writes files, the opencode
-output format, the daily-quota skip and its reset time on clock-change days, and a fix that was committed between rounds).
+output format, the daily-quota skip and its reset time on clock-change days, a fix that was committed between rounds, and the audit-round prompt).
 
 ## Commands
 
 ```
 crossgrade init | doctor [--ping] | templates
 crossgrade rubric [--task "..."|--task-file f] [--from tpl] [--note "..."] [--base ref] [--force]
-crossgrade grade [--target n] [--claim "..."|--claim-file f] [--base ref] [--json]
+crossgrade grade [--target n] [--claim "..."|--claim-file f] [--base ref] [--audit] [--json]
 crossgrade respond <id> fixed|dispute "<note>"
 crossgrade status [--json] | report
 crossgrade loop --author claude|codex|gemini [--target n] [--max-rounds n]

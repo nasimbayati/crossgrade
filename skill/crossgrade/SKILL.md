@@ -40,6 +40,10 @@ the config default (95). Write a short honest claim of what you did into a file,
 crossgrade grade --target <n> --claim-file <file>
 ```
 
+Add `--audit` to the FIRST grade when the work is long or has many checkable claims (a blog post,
+docs, a big change): graders then list every problem at once instead of a few per round. Use it
+again only if the human asks.
+
 Exit code 0 = PASS, 3 = not yet, 4 = inconclusive (graders failed — run `crossgrade doctor`).
 Grading takes several minutes because the graders open files and run tests. Use a long timeout
 (20+ minutes) or run it in the background and wait for it.

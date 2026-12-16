@@ -176,6 +176,7 @@ export async function gradeRound(p, cfg, opts, log) {
   const dir = S.roundDir(p, roundNo);
   const task = await S.loadTask(p);
   const claim = opts.claim || '';
+  const audit = !!opts.audit; // this round asks for every finding at once (see gradePrompt)
   const responses = await S.loadResponses(p);
   const ledgerBefore = objectionLedger(prevRounds, await waivers(p));
   const openBefore = openObjections(ledgerBefore);
@@ -184,7 +185,7 @@ export async function gradeRound(p, cfg, opts, log) {
   const workText = renderWork(work);
   const timeoutMs = cfg.graderTimeoutMinutes * 60_000;
 
-  log(`round ${roundNo}: grading with ${graders.map((g) => g.id).join(', ')} (in parallel; agents read the repo, this can take several minutes)`);
+  log(`round ${roundNo}${audit ? ' (audit: every finding at once)' : ''}: grading with ${graders.map((g) => g.id).join(', ')} (in parallel; agents read the repo, this can take several minutes)`);
   const results = await Promise.all(graders.map(async (g) => {
     const previous = openBefore
       .filter((o) => o.grader === g.id)
@@ -195,7 +196,7 @@ export async function gradeRound(p, cfg, opts, log) {
         const resp = responses[o.id];
         return { ...o, response: resp && resp.afterRound >= lastLooked ? resp : null };
       });
-    const prompt = gradePrompt({ task, rubric, work: workText, claim, previous, round: roundNo, hasAccess: hasAccess(g), capsScope: g.capsScope });
+    const prompt = gradePrompt({ task, rubric, work: workText, claim, previous, round: roundNo, hasAccess: hasAccess(g), capsScope: g.capsScope, audit });
     await writeText(path.join(dir, `prompt-${g.id}.md`), prompt);
     const r = await callGrader(g, { prompt, schema: GRADE_SCHEMA, cwd: p.project, timeoutMs, scratch: dir });
     await writeText(path.join(dir, `raw-${g.id}.txt`), (r.text || '') + (r.error ? `\n\n[error] ${r.error}` : ''));
@@ -236,6 +237,7 @@ export async function gradeRound(p, cfg, opts, log) {
     at: nowIso(),
     target: lock.target,
     author,
+    audit,
     verdict: d.verdict,
     reasons: d.reasons,
     lowest: d.lowest,

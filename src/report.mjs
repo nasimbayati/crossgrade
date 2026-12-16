@@ -43,6 +43,7 @@ export function roundMarkdown(round, { open, ledger, responses, rubric, cliCmd }
   const L = [];
   L.push(`# crossgrade · round ${round.round} · ${round.verdict}`, '');
   L.push(`**${VERDICT_TEXT[round.verdict]}.**`, '');
+  if (round.audit) L.push('_Audit round: graders were asked to list every finding at once, not only the most important._', '');
   L.push(`Target: **${round.target}%** · lowest grader: **${round.lowest ?? '—'}%** · graders: ${round.graders.map((g) => g.id).join(', ')} · ${round.at}`, '');
   if (round.reasons.length) {
     L.push('Why it did not pass:', ...round.reasons.map((r) => `- ${r}`), '');

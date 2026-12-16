@@ -203,7 +203,7 @@ export function renderRubric(rubric) {
   return L.join('\n');
 }
 
-export function gradePrompt({ task, rubric, work, claim, previous, round, hasAccess, capsScope = 'all' }) {
+export function gradePrompt({ task, rubric, work, claim, previous, round, hasAccess, capsScope = 'all', audit = false }) {
   const prev = previous.length
     ? `YOUR OBJECTIONS FROM EARLIER ROUNDS that are still open, with the author's response to each.
 For EACH one, put an entry in "previous_objections" with its id and a status:
@@ -260,9 +260,14 @@ ${capsScope === 'code' ? `3. Apply the caps honestly, but ONLY to the code and t
    results, data loss, security hole, a required feature missing), high (a requirement only partly
    met, a test that cannot fail, a false claim), medium (a real defect a careful reviewer would block
    on), low (a nit or an open question).
-6. Do NOT pad. An objection you are not sure of is "low" and phrased as a question. Three real
+${audit ? `6. AUDIT ROUND: the author asked for everything at once, so it can fix it all in one pass instead
+   of finding it round by round. List EVERY problem you can find, not just the most important: every
+   number, quotation, command, link, file reference and claim you can check, check it. Run what can
+   be run. Keep going after the first few findings. Severity rules are unchanged: anything you are
+   not sure of is "low" and phrased as a question (low never blocks a PASS), so do not inflate.
+   Do not repeat an earlier objection as a new one; use "previous_objections" for those.` : `6. Do NOT pad. An objection you are not sure of is "low" and phrased as a question. Three real
    objections beat twenty speculative ones. Do not repeat an earlier objection as a new one; use
-   "previous_objections" for those.
+   "previous_objections" for those.`}
 7. Do NOT be lenient either. Do not round up. Do not reward effort, length or confident prose.
    Claims like "fully tested" or "production ready" count for nothing unless the files prove them.
    If the work is genuinely excellent, say so and score it high.
