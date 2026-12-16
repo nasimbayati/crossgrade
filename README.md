@@ -266,3 +266,7 @@ crossgrade waive <id> --reason "..."               # human only, recorded
 crossgrade quota [--clear [id]]                    # graders skipped for the day (daily quota used up)
 crossgrade reset --yes
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
