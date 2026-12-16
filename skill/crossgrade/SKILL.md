@@ -64,7 +64,7 @@ the score stops improving for two rounds.
 ## Honesty rules — the whole point of this tool
 
 - Never edit `.crossgrade/rubric.json`, `rubric.lock.json`, `responses.json`, round files or the
-  ledger by hand. Never run `crossgrade unlock`, `waive` or `reset`, and never lower `--target`,
+  ledger by hand. Never run `crossgrade unlock`, `waive`, `reset` or `rubric --force`, and never lower `--target`,
   unless the human explicitly told you to in this conversation. Those commands exist for the human,
   and every use is printed in the final report.
 - Never mark something `fixed` that you did not fix. The graders re-check the files, and a "fixed"

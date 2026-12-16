@@ -96,3 +96,10 @@ test('quota skip lasts until the next midnight Pacific time', () => {
   // 07:30 UTC on 4 Dec = 23:30 PST on 3 Dec: reset in 30 minutes, not a day later.
   assert.equal(nextPacificMidnight(new Date('2026-12-04T07:30:00Z')).toISOString(), '2026-12-04T08:01:00.000Z');
 });
+
+test('daily quota reset lands on Pacific midnight on clock-change days too', () => {
+  // 1 Nov 2026, 00:30 PDT: the day is 25 hours long; the next midnight is 00:00 PST on 2 Nov = 08:00 UTC.
+  assert.equal(nextPacificMidnight(new Date('2026-11-01T07:30:00Z')).toISOString(), '2026-11-02T08:01:00.000Z');
+  // 8 Mar 2026, 00:30 PST: the day is 23 hours long; the next midnight is 00:00 PDT on 9 Mar = 07:00 UTC.
+  assert.equal(nextPacificMidnight(new Date('2026-03-08T08:30:00Z')).toISOString(), '2026-03-09T07:01:00.000Z');
+});

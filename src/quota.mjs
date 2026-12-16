@@ -14,13 +14,22 @@ export function isDailyQuota(error) {
   return /daily quota|PerDay|per.?day|exceeded your current quota/i.test(s);
 }
 
-/** Google resets daily quotas at midnight Pacific time. */
-export function nextPacificMidnight(now = new Date()) {
+/** Milliseconds since the last midnight, Pacific time, at the given instant. */
+function pacificClockMs(at) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Los_Angeles', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit',
-  }).formatToParts(now).map((p) => [p.type, Number(p.value)]));
-  const elapsed = ((parts.hour % 24) * 3600 + parts.minute * 60 + parts.second) * 1000;
-  return new Date(now.getTime() - elapsed + 24 * 3600 * 1000 + 60_000); // +1 min of margin
+  }).formatToParts(at).map((p) => [p.type, Number(p.value)]));
+  return ((parts.hour % 24) * 3600 + parts.minute * 60 + parts.second) * 1000;
+}
+
+/** Google resets daily quotas at midnight Pacific time. */
+export function nextPacificMidnight(now = new Date()) {
+  const DAY = 24 * 3600 * 1000;
+  let t = now.getTime() - pacificClockMs(now) + DAY;
+  // On a clock-change day the day is 23 or 25 hours long, so "+24 h" lands an hour off midnight. Snap to it.
+  const off = pacificClockMs(new Date(t));
+  t += off > DAY / 2 ? DAY - off : -off;
+  return new Date(t + 60_000); // +1 min of margin
 }
 
 async function load() {
